@@ -21,7 +21,7 @@ export function Mark({ id, joined = false }: { id: string; joined?: boolean }) {
 export function FamilyHeader({ links }: { links: { label: string; href: string; wide?: boolean }[] }) {
   return (
     <header className="f-head">
-      <a className="f-me" href="/"><Mark id={HERE} />{PROJECTS.find((p) => p.id === HERE)?.name}</a>
+      <a className="f-me" href="#start"><Mark id={HERE} />{PROJECTS.find((p) => p.id === HERE)?.name}</a>
       <nav aria-label="Main">{links.map((l) => <a key={l.href} href={l.href} className={l.wide ? 'f-x' : undefined}>{l.label}</a>)}</nav>
     </header>
   );
@@ -37,7 +37,7 @@ export function FamilyFooter() {
       <ul className="f-strip" aria-label="All projects">
         {PROJECTS.map((p) => (
           <li key={p.id}>
-            {p.id === HERE ? <a href="/" aria-current="page"><Mark id={p.id} joined />{p.name}</a>
+            {p.id === HERE ? <a href="#start" aria-current="page"><Mark id={p.id} joined />{p.name}</a>
               : p.href ? <a href={p.href}><Mark id={p.id} joined />{p.name}</a>
               : <span className="f-soon"><Mark id={p.id} joined />{p.name}, soon</span>}
           </li>
