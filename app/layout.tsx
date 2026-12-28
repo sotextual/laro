@@ -4,7 +4,7 @@ import "./globals.css";
 import "./world.css";
 
 export const metadata: Metadata = {
-  title: "Laro FC — Hyung’s career",
+  title: "Laro FC: Hyung’s career",
   description: "A football career simulator with Tagalog quizzes.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/icons/apple-touch-icon.png" },

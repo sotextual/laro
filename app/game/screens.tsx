@@ -109,7 +109,7 @@ export function Studio({ state, phrases, ready, onEdit, onCopyInvite }: StudioPr
         {phrases.map((phrase) => (
           <div key={phrase.id} className="studio-row">
             <div className={`studio-phrase-icon ${phrase.audio ? 'recorded' : ''}`}><Volume2 size={17} /></div>
-            <div><b>{phrase.phrase}</b><span>{phrase.category} · {phrase.audio ? 'Voice added' : 'No recording'}</span></div>
+            <div><b>{phrase.phrase}</b><span>{phrase.category} · {phrase.audio ? 'Voice added' : 'Needs a recording'}</span></div>
             <button className="small-button" onClick={() => onEdit(phrase)}>{phrase.audio ? 'Edit voice' : 'Add voice'}<Plus size={12} /></button>
           </div>
         ))}

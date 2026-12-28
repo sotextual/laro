@@ -280,7 +280,7 @@ export function spinCareer(input:Career,phrases:Phrase[],id:string,now=Date.now(
 export function normalize(s:string){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLocaleLowerCase().replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();}
 export function answerChallenge(input:Career,phrases:Phrase[],answer:string,now=Date.now()):{state:Career;correct:boolean}{
  const s=upgradePending(upgradeCareer(structuredClone(input)),phrases),q=s.pending;
- if(!q)throw new Error('No quiz is waiting.');if(q.solved)return {state:s,correct:true};
+ if(!q)throw new Error('There isn’t a quiz waiting.');if(q.solved)return {state:s,correct:true};
  const p=phrases.find(p=>p.id===q.phraseId);if(!p)throw new Error('Phrase not found.');
  const words=p.phrase.replace(/[.!?]/g,'').split(/\s+/);
  const expected=q.mode==='meaning'?p.meaning:q.mode==='recall'?words[q.missingIndex??words.length-1]:p.phrase;

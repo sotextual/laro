@@ -120,7 +120,7 @@ export default function PenaltyShot({ onShot, disabled, slow }: { onShot: (r: Re
       {result
         ? <p className={`shot-result ${result}`} role="status">{labels[result]}</p>
         : <button className="game-cta" onClick={shoot} disabled={disabled}>{game === 'target' ? 'SHOOT' : 'KICK'}</button>}
-      <p className="shot-help">{game === 'target' ? 'Bullseye: no XP lost · His body: −100 XP · Miss: −200 XP' : 'Top corner: no XP lost · Other goal: −100 XP · Saved: −200 XP'}</p>
+      <p className="shot-help">{game === 'target' ? 'Bullseye: lose nothing · His body: −100 XP · Miss: −200 XP' : 'Top corner: lose nothing · Other goal: −100 XP · Saved: −200 XP'}</p>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 A full-stack Tagalog learning app built around a soccer career simulator. Made for Chris, a Korean American learner from NY/NJ, by his Filipina partner Shelomi.
 
-**Play it:** [playlaro.jnd11.workers.dev](https://playlaro.jnd11.workers.dev). No sign-up needed; each browser gets its own guest career.
+**Play it:** [playlaro.jnd11.workers.dev](https://playlaro.jnd11.workers.dev). You don't need to sign up; each browser gets its own guest career.
 
 ![The Laro FC home screen with the career wheel on its first question](docs/career-wheel.png)
 
@@ -81,7 +81,7 @@ Requires Node.js 22.13+ and the lockfile's package manager.
 
 4. Run `pnpm dev` and open http://localhost:5173.
 
-The database bindings are declared in `.openai/hosting.json`. Deployments apply the committed Drizzle migrations. No LLM API key or external paid service is needed.
+The database bindings are declared in `.openai/hosting.json`. Deployments apply the committed Drizzle migrations. You don't need an LLM API key or a paid service.
 
 ## Vercel
 
@@ -135,7 +135,7 @@ Without a comparison group, a "Yes" means players remember what they practised. 
 
 ## Audio and learning scope
 
-No generated audio is represented as Shelomi's voice. Starter phrases use a Filipino device voice only when one is installed. Real recordings uploaded in the studio take precedence. Microphone recording requires browser permission and a secure context; uploads work without microphone permission.
+The app never presents generated audio as Shelomi's voice. Starter phrases use a Filipino device voice only when one is installed. Real recordings uploaded in the studio take precedence. Microphone recording requires browser permission and a secure context; uploads work without microphone permission.
 
 Scoring is standard: every Tagalog answer right on the first try earns 100 XP; a rebound (right after a miss) earns nothing. A wrong answer leads to a penalty shot at a keeper sliding across the goal: a bullseye costs nothing, hitting his body costs 100 XP and a miss costs 200 XP, and XP never goes below zero. The shot result is reported by the client, so it is a game mechanic, not a security boundary. Career results pay modest XP so the Tagalog stays the main way to earn it. Review intervals are deliberately transparent: a missed-then-correct phrase returns after five minutes; first-try successes advance through four hours, one day, three days, and seven days. Exercise selection is heuristic. Three consecutive first-try successes is shown as practice progress, not a claim of fluency.
 
@@ -145,4 +145,4 @@ Careers replay from recorded answers, so the questions are versioned (`CAREER_RU
 
 ## Next development steps
 
-Validate phrase understanding and delayed recall with Chris, add richer lesson authoring and accessibility testing, and support recoverable guest-to-account migration before a public launch. No email, external notifications, payments, or AI model calls are involved in this version. The only outside request is the Worker fetching BBC Sport's public Manchester United RSS feed, cached for 15 minutes.
+Validate phrase understanding and delayed recall with Chris, add richer lesson authoring and accessibility testing, and support recoverable guest-to-account migration before a public launch. This version has no email, external notifications, payments or AI model calls. The only outside request is the Worker fetching BBC Sport's public Manchester United RSS feed, cached for 15 minutes.

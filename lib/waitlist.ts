@@ -1,5 +1,5 @@
 // Waitlist signups for the landing page. Stores only what the form asks for: an email, two short
-// answers and where the visitor came from. No IP address or browser details are kept.
+// answers and where the visitor came from. It never keeps an IP address or browser details.
 // Each signup gets a private removal token; only its SHA-256 hash is stored.
 export const LEARNING_FOR = ['partner', 'family', 'myself'] as const;
 export const ROLES = ['learner', 'teacher'] as const;

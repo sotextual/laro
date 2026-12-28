@@ -31,7 +31,7 @@ export function usePhraseAudio(notify: (message: string) => void) {
   function speak(text: string) {
     if (!('speechSynthesis' in window)) {
       setPlaying(false);
-      notify('No device voice available. Shelomi can add a recording in the studio.');
+      notify('This browser can’t read phrases aloud. Shelomi can add a recording in the studio.');
       return;
     }
     const voice = window.speechSynthesis.getVoices().find((v) => /^(fil|tl)(-|$)/i.test(v.lang));

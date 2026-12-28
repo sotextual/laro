@@ -176,7 +176,7 @@ test('training changes the attribute once and keeps it between 10 and 100',()=>{
 });
 test('a section ends with a Tagalog checkpoint, then a plot twist that can switch you to a giant',()=>{
  let s=atSectionCheckpoint();const c=spinCareer(s,CATALOG,'check',now,()=>.6);assert.equal(c.event.title,'Tagalog checkpoint');s=answerChallenge(c.state,CATALOG,answerFor(c.state.pending),now).state;s.pending=null;
- const q=getSpinQuestion(s,CATALOG,now);assert.equal(q.id,'twist0');assert.equal(q.options[0].label,'No drama');
+ const q=getSpinQuestion(s,CATALOG,now);assert.equal(q.id,'twist0');assert.equal(q.options[0].label,'All quiet');
  const twist=spinCareer(s,CATALOG,'twist',now,()=>.999);assert.match(twist.event.title,/^Switch to /);
  const club=twist.event.title.replace(/^Switch to |!$/g,'');let after=twist.state,guard=0;
  while(!after.profile.clubs?.[0]&&guard++<5)after=spinCareer(after,CATALOG,`after-${guard}`,now,()=>.6).state;
