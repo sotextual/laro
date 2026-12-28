@@ -1,6 +1,6 @@
 'use client';
 // The Tagalog quiz that follows a spin: a question, a penalty shot after each miss, then a review of the phrase.
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { QUIZ_LEVELS, type ShotResult } from '@/lib/engine';
 import type { quizView } from '@/lib/quiz';
@@ -28,7 +28,7 @@ type LessonProps = {
 export function Lesson(props: LessonProps) {
   const { challenge, glasses, onLeave, onToggleGlasses } = props;
   const dialog = useRef<HTMLElement>(null), leave = useRef(onLeave);
-  leave.current = onLeave;
+  useLayoutEffect(() => { leave.current = onLeave; });
   useEffect(() => {
     const answerBox = dialog.current?.querySelector<HTMLElement>('input[name=answer]');
     (answerBox || dialog.current)?.focus({ preventScroll: true });

@@ -54,6 +54,7 @@ function useLastSeen() {
   useEffect(() => {
     let last = 0;
     try { last = Number(localStorage.getItem(SEEN_KEY)) || 0; } catch { /* storage blocked */ }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the server can't read this device's storage, so it has to wait for mount
     setSeen(last);
     const timer = setTimeout(() => {
       try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch { /* storage blocked */ }

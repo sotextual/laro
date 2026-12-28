@@ -61,6 +61,31 @@ export function recallGap(review: { last: number } | undefined, now = Date.now()
 /** Below this many answers a percentage is mostly luck, so the stats page doesn't show one. */
 export const MIN_RECALL_ANSWERS = 20;
 
+/** What counts as evidence for `learningResult`: answers a player needs on each side, then players in total. */
+export const MIN_PLAYER_ANSWERS = 3, MIN_LEARNING_PLAYERS = 10;
+export type LearningRow = { new_answers: number; new_correct: number; later_answers: number; later_correct: number };
+export type LearningResult = { verdict: 'too_few' | 'remembering' | 'unclear' | 'worse'; players: number; change?: number; low?: number; high?: number };
+
+/**
+ * Do players remember phrases? Each player is compared with themselves: how often they were right on phrases
+ * they had never seen, against phrases they last practised at least a day before. Comparing within a player
+ * keeps the result from rising just because stronger players are the ones who come back. `change` is the
+ * average difference, with a 95% range; it is only called remembering when that whole range is above zero.
+ */
+export function learningResult(rows: LearningRow[]): LearningResult {
+  const changes = rows
+    .filter((r) => r.new_answers >= MIN_PLAYER_ANSWERS && r.later_answers >= MIN_PLAYER_ANSWERS)
+    .map((r) => r.later_correct / r.later_answers - r.new_correct / r.new_answers);
+  const players = changes.length;
+  if (players < MIN_LEARNING_PLAYERS) return { verdict: 'too_few', players };
+  const change = changes.reduce((a, b) => a + b, 0) / players;
+  const spread = Math.sqrt(changes.reduce((sum, c) => sum + (c - change) ** 2, 0) / (players - 1));
+  // 95% point of Student's t, close to exact from 9 degrees of freedom up: small groups get a wider range.
+  const z = 1.96, df = players - 1, t = z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2);
+  const margin = t * spread / Math.sqrt(players), low = change - margin, high = change + margin;
+  return { verdict: low > 0 ? 'remembering' : high < 0 ? 'worse' : 'unclear', players, change, low, high };
+}
+
 /** The numbers on the stats page, as SQL over the events and waitlist tables. */
 export const STATS_QUERIES = {
   totals: `SELECT
@@ -94,6 +119,12 @@ export const STATS_QUERIES = {
     FROM (SELECT vid, json_extract(props,'$.gap_h') AS gap, json_extract(props,'$.correct')=1 AS correct
       FROM analytics WHERE name='quiz_answer' AND at >= ? AND json_extract(props,'$.first')=1 AND json_type(props,'$.gap_h') IN ('integer','real'))
     GROUP BY bucket`,
+  // One row per player with enough first tries on both sides, for learningResult. All time, because a player's
+  // first look at a phrase can be months before their latest review of it.
+  learning: `SELECT SUM(gap < 0) AS new_answers, SUM(gap < 0 AND correct) AS new_correct, SUM(gap >= 24) AS later_answers, SUM(gap >= 24 AND correct) AS later_correct
+    FROM (SELECT vid, json_extract(props,'$.gap_h') AS gap, json_extract(props,'$.correct')=1 AS correct
+      FROM analytics WHERE name='quiz_answer' AND json_extract(props,'$.first')=1 AND json_type(props,'$.gap_h') IN ('integer','real'))
+    GROUP BY vid HAVING new_answers >= ${MIN_PLAYER_ANSWERS} AND later_answers >= ${MIN_PLAYER_ANSWERS}`,
   waitlist: `SELECT COUNT(*) AS total, SUM(role='teacher') AS teachers, SUM(learning_for='partner') AS for_partner,
     SUM(learning_for='family') AS for_family, SUM(learning_for='myself') AS for_self FROM waitlist`,
   sources: `SELECT CASE WHEN source='' THEN '(direct)' ELSE source END AS source, COUNT(*) AS signups FROM waitlist GROUP BY 1 ORDER BY 2 DESC LIMIT 10`,

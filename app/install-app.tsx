@@ -9,12 +9,10 @@ export default function InstallApp() {
   const [installed, setInstalled] = useState(true);
   const [canPrompt, setCanPrompt] = useState(false);
   const [help, setHelp] = useState(false);
-  const [ios, setIos] = useState(false);
   useEffect(() => {
     const standalone = matchMedia('(display-mode: standalone)');
     const check = () => setInstalled(standalone.matches || !!(navigator as Navigator & { standalone?: boolean }).standalone);
     check();
-    setIos(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
     const onPrompt = (event: Event) => { event.preventDefault(); promptRef.current = event as InstallPrompt; setCanPrompt(true); };
     const onInstalled = () => { setInstalled(true); setHelp(false); promptRef.current = null; track('install'); };
     window.addEventListener('beforeinstallprompt', onPrompt);
@@ -36,6 +34,8 @@ export default function InstallApp() {
     } catch { setHelp(true); } finally { promptRef.current = null; setCanPrompt(false); }
   }
   if (installed) return null;
+  // Only reached in the browser: `installed` starts true, so the server renders nothing.
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return <aside className="install-app" aria-label="Install Laro FC">
     <button className="secondary-button" onClick={install} aria-expanded={help}>{canPrompt ? 'Install Laro FC' : 'Add Laro FC to your home screen'}</button>
     {help && <div className="install-help"><strong>Install Laro FC</strong>

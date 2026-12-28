@@ -108,6 +108,7 @@ The managed host's "sign in with ChatGPT" route is not available on a self-hoste
 
 ```sh
 pnpm typecheck
+pnpm lint --quiet
 pnpm test
 ```
 
@@ -118,6 +119,19 @@ The domain suite checks quiz answer visibility, wrong-answer scoring, review sch
 ```sh
 LARO_TEST_URL=http://localhost:5173 node tests/integration.mjs
 ```
+
+## Does it teach?
+
+We don't know yet, because too few players have come back. Here is how the game measures it:
+
+- Each quiz answer records whether the first try was right and how long ago the player last practised that phrase.
+- Each player is compared with themselves: phrases they had never seen against phrases they last practised at least a day earlier. That way the number can't rise just because stronger players are the ones who come back.
+- A player counts once they have 3 first tries on each side. The stats page says "Too early to tell" until 10 players count.
+- It says "Yes" only when the whole 95% range of the average change is above zero.
+
+`learningResult` in `lib/analytics.ts` does the maths. The tests check it on made-up groups of 20 players: it must claim learning in fewer than 5% of groups that learned nothing, and find a 20-point gain in more than 80% of groups that had one.
+
+Without a comparison group, a "Yes" means players remember what they practised. It can't say whether Laro works better than another way of studying. Answers are multiple choice, so some are guesses, and practised phrases can come back as harder exercises, which can pull the result down.
 
 ## Audio and learning scope
 

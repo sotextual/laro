@@ -14,8 +14,10 @@ const race=await Promise.all(['a','b'].map(s=>creator('spin',{requestId:'integra
 let current=(await creator('state')).data;while(!current.state.pending){const next=await creator('spin',{requestId:crypto.randomUUID(),version:current.version});assert.equal(next.status,200);current=next.data;}
 const q=current.state.pending;assert.ok(q);const blocked=await creator('spin',{requestId:crypto.randomUUID(),version:current.version});assert.equal(blocked.status,400);
 const early=await creator('continue',{requestId:crypto.randomUUID(),version:current.version});assert.equal(early.status,400);
-const wrong=await creator('answer',{requestId:crypto.randomUUID(),version:current.version,challengeId:q.id,answer:'wrong'});assert.equal(wrong.data.correct,false);assert.equal(wrong.data.state.xp,Math.max(0,current.state.xp-10));current=wrong.data;
-const answerId=crypto.randomUUID();const right=await creator('answer',{requestId:answerId,version:current.version,challengeId:q.id,answer:"You're so good!"});assert.equal(right.data.correct,true);assert.equal(right.data.state.xp,current.state.xp+10);
+const wrong=await creator('answer',{requestId:crypto.randomUUID(),version:current.version,challengeId:q.id,answer:'wrong'});assert.equal(wrong.data.correct,false);assert.equal(wrong.data.state.xp,current.state.xp);current=wrong.data;
+const tooSoon=await creator('answer',{requestId:crypto.randomUUID(),version:current.version,challengeId:q.id,answer:"You're so good!"});assert.equal(tooSoon.status,400);
+const shot=await creator('shot',{requestId:crypto.randomUUID(),version:current.version,challengeId:q.id,result:'hit'});assert.equal(shot.status,200);assert.equal(shot.data.state.xp,Math.max(0,current.state.xp-100));current=shot.data;
+const answerId=crypto.randomUUID();const right=await creator('answer',{requestId:answerId,version:current.version,challengeId:q.id,answer:"You're so good!"});assert.equal(right.data.correct,true);assert.equal(right.data.state.xp,current.state.xp);
 const answerReplay=await creator('answer',{requestId:answerId,version:current.version,challengeId:q.id,answer:"You're so good!"});assert.equal(answerReplay.data.state.xp,right.data.state.xp);
 const finish=await creator('continue',{requestId:crypto.randomUUID(),version:right.data.version});assert.equal(finish.data.state.pending,null);
 const upload=new FormData();for(const [k,v]of Object.entries({phrase:'Test phrase.',meaning:'Test meaning.',context:'Integration test only.',category:'Barkada'}))upload.set(k,v);

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { CareerEvent, Snapshot } from '@/lib/types';
 
 export type ActionResult = Snapshot & { event?: CareerEvent; correct?: boolean };
@@ -15,7 +15,9 @@ export function useCareer() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   // Async code reads the ref, so it sends the latest version instead of the one it closed over.
   const latest = useRef(snapshot);
-  latest.current = snapshot;
+  useLayoutEffect(() => { latest.current = snapshot; }, [snapshot]);
+
+  const readLatest = useCallback(() => latest.current, []);
 
   const load = useCallback(async () => {
     const response = await fetch('/api/state', { cache: 'no-store' }), body = await response.json() as Reply<Snapshot>;
@@ -51,7 +53,7 @@ export function useCareer() {
     return result;
   }, [request]);
 
-  return { snapshot, latest, setSnapshot, load, request, act };
+  return { snapshot, readLatest, setSnapshot, load, request, act };
 }
 
 /** Accepts a `?join=` invite, if the address has one. Returns whether it did. */

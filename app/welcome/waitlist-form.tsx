@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { track } from '../track';
 
 const FOR = [['partner', 'My partner'], ['family', 'My family'], ['myself', 'Myself']] as const;
@@ -14,18 +14,14 @@ export default function WaitlistForm({ compact = false }: { compact?: boolean })
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'removed'>('idle');
   const [error, setError] = useState('');
   const [removeToken, setRemoveToken] = useState<string | null>(null);
-  const [source, setSource] = useState('');
   const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    const q = new URLSearchParams(location.search);
-    setSource(q.get('ref') || q.get('utm_source') || '');
-  }, []);
   const open = !compact || email.length > 0;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!learningFor || !role) { setError(!learningFor ? 'Tell us who you’re learning for.' : 'Tell us if you’d be learning or teaching.'); return; }
     setState('sending'); setError('');
+    const q = new URLSearchParams(location.search), source = q.get('ref') || q.get('utm_source') || '';
     try {
       const website = String(new FormData(e.currentTarget).get('website') || '');
       const res = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, learningFor, role, source, website }) });
