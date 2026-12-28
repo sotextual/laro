@@ -13,10 +13,10 @@ const RECALL_ROWS: [string, string][] = [['new', 'First time seeing it'], ['same
 
 const points = (v = 0) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}`;
 function learningText({ verdict, players, change, low, high }: LearningResult) {
-  if (verdict === 'too_few') return `Not known yet: ${players} of the ${MIN_LEARNING_PLAYERS} players needed. Each needs ${MIN_PLAYER_ANSWERS} new phrases and ${MIN_PLAYER_ANSWERS} answers a day or more after practising.`;
+  if (verdict === 'too_few') return `Too early to tell: ${players} of the ${MIN_LEARNING_PLAYERS} players needed. Each needs ${MIN_PLAYER_ANSWERS} new phrases and ${MIN_PLAYER_ANSWERS} answers a day or more after practising.`;
   const range = `${points(change)} points (likely between ${points(low)} and ${points(high)}, ${players} players)`;
   if (verdict === 'remembering') return `Yes. Players do better on phrases they practised at least a day ago than on new ones: ${range}.`;
-  return verdict === 'worse' ? `No. Players do worse on practised phrases than on new ones: ${range}.` : `Can’t tell yet. The difference could still be zero: ${range}.`;
+  return verdict === 'worse' ? `Players do worse on practised phrases than on new ones: ${range}.` : `Can’t tell yet. The difference could still be zero: ${range}.`;
 }
 
 export default function StatsPage() {
