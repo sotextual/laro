@@ -375,3 +375,24 @@ test('lucky spins start from zero and stop at six',()=>{
  const from=boost=>{const s={...trainingRound(),boost};return answerChallenge(s,CATALOG,answerFor(s.pending),now).state.boost;};
  assert.equal(from(0),3);assert.equal(from(undefined),3);assert.equal(from(2),5);assert.equal(from(5),6);
 });
+test('a phrase comes back after 4 hours, 1 day, 3 days, then 7, and after 5 minutes when missed',()=>{
+ const HOUR=36e5,quiz=()=>makeChallenge(p,undefined,'q',CATALOG,()=>.5);let s=initialCareer(42);
+ for(const [i,hours]of [4,24,72,168,168].entries()){
+  s.pending=quiz();s=answerChallenge(s,CATALOG,p.meaning,now).state;const r=s.reviews[p.id];
+  assert.equal(r.due-now,hours*HOUR);assert.deepEqual([r.seen,r.correct,r.streak,r.last],[i+1,i+1,i+1,now]);
+ }
+ s.pending=quiz();s=takeShot(answerChallenge(s,CATALOG,'wrong',now).state,'bullseye');s=answerChallenge(s,CATALOG,p.meaning,now).state;
+ const r=s.reviews[p.id];assert.equal(r.due-now,5*6e4);assert.deepEqual([r.seen,r.correct,r.streak],[6,5,0]);
+});
+test('a fill-in never offers a word already in the sentence or one that means the same',()=>{
+ const twin={raw:'daw',daw:'raw',rin:'din',din:'rin',po:'ho',ho:'po',lang:'lamang',lamang:'lang'};
+ for(const phrase of CATALOG)for(let seed=1;seed<=5;seed++){
+  const q=makeChallenge(phrase,{seen:3,correct:3,streak:3,due:0,last:0},'q',CATALOG,seeded(seed));if(q.mode!=='recall')continue;
+  const words=wordsOf(phrase.phrase),target=words[q.missingIndex],wrong=q.options.map(o=>o.toLocaleLowerCase()).filter(o=>o!==target);
+  for(const o of wrong)assert.ok(!words.includes(o)&&o!==twin[target],`${phrase.id}: ${o}`);
+ }
+});
+test('attribute rounds pay by result, and name the attribute',()=>{
+ for(const id of ['stat0','stat5','weakf','skillm'])assert.equal(careerRoundXp(id,3,''),4,id);
+ const s=trainingRound();assert.equal(s.history[0].question.length>0,true);assert.match(s.history[0].reward,/· Pace checkpoint$/i);
+});
