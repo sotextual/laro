@@ -6,7 +6,7 @@ import { MIN_LEARNING_PLAYERS, MIN_PLAYER_ANSWERS, MIN_RECALL_ANSWERS, type Lear
 import './stats.css';
 
 type Row = Record<string, number | string | null>;
-type Stats = { days: number; totals: Row; daily: Row[]; retention: Row; waitlist: Row; sources: Row[]; recall: Row[]; learning: LearningResult; generated: string };
+type Stats = { days: number; totals: Row; daily: Row[]; retention: Row; waitlist: Row; sources: Row[]; recall: Row[]; learning?: LearningResult; generated: string };
 const n = (v: unknown) => Number(v) || 0;
 const pct = (a: unknown, b: unknown) => (n(b) ? `${Math.round((n(a) / n(b)) * 100)}%` : '—');
 const RECALL_ROWS: [string, string][] = [['new', 'First time seeing it'], ['same_day', 'Again within a day'], ['days', '1 to 6 days later'], ['week', '7 or more days later']];
@@ -67,7 +67,8 @@ export default function StatsPage() {
         <p className="stats-legend"><i className="all" />Visitors <i className="play" />Of those, played</p>
       </section>
       <section className="stats-panel"><h2>Do players remember the Tagalog?</h2>
-        <p>{learningText(data.learning)} All time, comparing each player with themselves.</p>
+        {/* Missing when the pages are newer than the Worker that answers them. */}
+        {data.learning && <p>{learningText(data.learning)} All time, comparing each player with themselves.</p>}
         <table><thead><tr><th scope="col">Last practised</th><th scope="col">Right on first try</th><th scope="col">Answers</th><th scope="col">Players</th></tr></thead><tbody>
           {RECALL_ROWS.map(([id, label]) => { const row = data.recall.find((x) => x.bucket === id), answers = n(row?.answers);
             return <tr key={id}><td>{label}</td><td>{answers >= MIN_RECALL_ANSWERS ? pct(row?.correct, answers) : 'Too few yet'}</td><td>{answers}</td><td>{n(row?.players)}</td></tr>; })}
