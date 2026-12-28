@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CATALOG } from '@/lib/catalog';
-import { FamilyFooter, FamilyHeader, FamilyPhoto } from './family';
+import { FamilyFooter, FamilyHeader } from './family';
 import WaitlistForm from './waitlist-form';
 import TrackView from './track-view';
 import './family.css';
@@ -27,42 +27,43 @@ export default function Welcome() {
     <div className="fam welcome">
       <TrackView page="landing" />
       <FamilyHeader links={[{ label: 'Play the demo', href: '/play' }, { label: 'How it works', href: '#how', wide: true }, { label: 'Code', href: 'https://github.com/sotextual/laro' }]} />
-      <FamilyPhoto src="/family/ball.webp" alt="A stitched leather football on grass in front of a volcano made of pleated blue satin" />
       <main>
-        <section className="f-say f-pad" id="start">
+        <section className="w-sky" id="start">
+          <img src="/family/ball.webp" alt="A stitched leather football on grass in front of a volcano made of pleated blue satin" width={2400} height={840} />
           <h1>Learn your partner’s language by playing a game.</h1>
-          <div className="f-do">
-            <p className="f-lead">
-              Laro is a football career game where every big moment is a Tagalog lesson. The phrases can be recorded by the person you’re
-              learning for, so you learn the Tagalog they actually speak.
-            </p>
-            <div className="f-row"><a className="f-btn" href="/play">Play the demo</a><a className="f-btn f-q" href="#join">Join the waitlist</a></div>
+        </section>
+
+        {/* The page below the photo is the rest of the pitch. */}
+        <section className="w-pitch" aria-labelledby="how">
+          <div className="w-lines">
+            <svg className="w-pass" viewBox="0 0 1080 900" preserveAspectRatio="none" aria-hidden="true"><path d="M130 270C150 380 230 440 330 450M750 450C860 450 900 480 915 545" /></svg>
+            <div className="w-kick">
+              <p>
+                Laro is a football career game where every big moment is a Tagalog lesson. The phrases can be recorded by the person you’re
+                learning for, so you learn the Tagalog they actually speak.
+              </p>
+              <div className="f-row"><a className="f-btn" href="/play">Play the demo</a><a className="f-btn f-q" href="#join">Join the waitlist</a></div>
+            </div>
+            <h2 id="how" className="w-sr">How it works</h2>
+            <ol className="w-team">
+              {STAGES.map((s) => <li key={s.title}><b>{s.title}</b>{s.body}</li>)}
+            </ol>
+            <img className="w-spot" src="/family/wheel.webp" alt="A wheel of eight padded satin wedges in a chrome ring with an amber pointer" width={900} height={900} loading="lazy" />
           </div>
         </section>
 
-        <section className="f-sec f-pad" aria-labelledby="how">
-          <h2 id="how">How it works</h2>
-          <ol className="f-stats">
-            {STAGES.map((s) => <li key={s.title} className="f-stat"><b>{s.title}</b>{s.body}</li>)}
-          </ol>
-          <div className="w-look">
-            <figure>
-              <img src="/family/wheel.webp" alt="A wheel of eight padded satin wedges in a chrome ring with an amber pointer" width={900} height={900} loading="lazy" />
-              <figcaption className="f-small f-soft">Everything in the career comes off a wheel: position, height, clubs, goals.</figcaption>
-            </figure>
+        <section className="w-sheet f-pad" aria-labelledby="learn">
+          <div className="w-learn">
+            <h2 id="learn">The Tagalog people actually say</h2>
+            <p className="f-lead">Not textbook sentences. The lambing, the group chat and the dinner table, with every word explained.</p>
             <figure>
               <img className="w-game" src="/family/game.png" alt="The game: a pixel-art career wheel asking “What position?” over a football pitch under a volcano" width={394} height={870} loading="lazy" />
-              <figcaption className="f-small f-soft">The game itself is pixel art.</figcaption>
+              <figcaption className="f-small f-soft">The game itself is pixel art. Position, height, clubs and goals all come off the wheel.</figcaption>
             </figure>
           </div>
-        </section>
-
-        <section className="f-sec f-pad" aria-labelledby="learn">
-          <h2 id="learn">The Tagalog people actually say</h2>
-          <p className="f-lead">Not textbook sentences. The lambing, the group chat and the dinner table, with every word explained.</p>
-          <ul className="f-stats">
-            {SAMPLES.map((p) => <li key={p.id} className="f-stat"><b lang="tl">{p.phrase}</b>{p.meaning}</li>)}
-          </ul>
+          <ol className="w-phrases">
+            {SAMPLES.map((p) => <li key={p.id}><b lang="tl">{p.phrase}</b><span>{p.meaning}</span></li>)}
+          </ol>
         </section>
 
         <section className="f-sec f-pad" aria-labelledby="why">
