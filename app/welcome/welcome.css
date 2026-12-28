@@ -1,7 +1,34 @@
 /* Landing page pieces that only Laro has. The rest comes from family.css. */
-.w-look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.w-look img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;margin-bottom:12px}
-.w-look .w-game{image-rendering:pixelated;object-position:50% 12%}
+/* The game gives <main> its own margins. This page runs edge to edge. */
+.welcome main{max-width:none;margin:0;padding:0}
+/* The photo ends in grass and the page carries on as the pitch. The three steps are players in position. */
+.w-sky{position:relative;height:600px;overflow:hidden;color:#14264a}
+.w-sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.w-sky h1{position:absolute;left:56px;top:40px;max-width:11.5ch;font-size:clamp(44px,4.9vw,76px);line-height:1}
+.w-pitch{padding:0 56px 64px;background:#0e6129;color:#fbfcfd}
+.w-lines{position:relative;height:900px;border:4px solid #fbfcfd;border-top:0;background:repeating-linear-gradient(180deg,#0e6129 0 100px,#0b5524 100px 200px)}
+.w-lines::before{content:"";position:absolute;left:0;right:0;top:calc(50% - 2px);height:4px;background:#fbfcfd}
+.w-lines::after{content:"";position:absolute;left:calc(50% - 180px);bottom:0;width:360px;height:120px;border:4px solid #fbfcfd;border-bottom:0}
+.w-pass{position:absolute;inset:0;width:100%;height:100%}
+.w-pass path{fill:none;stroke:#fbfcfd;stroke-width:4;stroke-dasharray:2 14;stroke-linecap:round}
+.w-kick{position:absolute;right:40px;top:40px;width:330px;display:grid;gap:18px}
+.w-pitch .f-btn{background:#fbfcfd;border-color:#fbfcfd;color:#14264a}
+.w-pitch .f-btn.f-q{background:none;color:#fbfcfd}
+.w-pitch .f-btn:hover{background:#14264a;border-color:#14264a;color:#fbfcfd}
+.w-spot{position:absolute;left:calc(50% - 200px);top:calc(50% - 200px);width:400px;height:400px;border:4px solid #fbfcfd;border-radius:50%;object-fit:cover}
+.w-team{counter-reset:player}
+.w-team li{position:absolute;left:40px;top:70px;width:290px;counter-increment:player}
+.w-team li:nth-child(2){top:560px}
+.w-team li:nth-child(3){left:auto;right:30px;top:570px}
+.w-team li::before{content:counter(player);display:block;width:52px;height:52px;margin-bottom:12px;border-radius:50%;background:#fbfcfd;color:#14264a;font-size:26px;font-weight:600;line-height:52px;text-align:center}
+.w-team b,.w-phrases b{display:block;font-size:26px;line-height:1.25;font-weight:600}
+.w-sheet{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 56px;padding-top:64px;padding-bottom:64px}
+.w-learn{display:grid;gap:16px;align-content:start}
+.w-learn figure{display:grid;gap:12px;margin-top:16px}
+.w-game{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:24px;image-rendering:pixelated}
+.w-phrases{counter-reset:row}
+.w-phrases li{counter-increment:row;display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);gap:4px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.w-phrases li::before{content:counter(row);color:var(--soft);font-weight:600}
 .w-join{background:var(--panel);border-radius:24px;padding:32px;display:grid;gap:16px}
 
 /* Waitlist form */
@@ -29,8 +56,23 @@
 .w-done-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .w-remove{justify-self:start;min-height:44px;padding:0;background:none;border:0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 
+@media (max-width:760px){
+  .w-sky{height:560px}
+  .w-sky img{object-position:44.5% 100%}
+  .w-sky h1{left:24px;right:12px;top:20px;max-width:none;font-size:44px}
+  .w-pitch{padding:0 16px 40px}
+  .w-lines{height:auto;padding:28px 20px 40px;display:grid;gap:32px}
+  .w-lines::after,.w-pass{display:none}
+  .w-kick,.w-spot,.w-team li:nth-child(n){position:relative;inset:auto;width:auto}
+  .w-spot{order:-1;width:260px;height:260px;justify-self:center}
+  .w-lines::before{top:156px}
+  .w-team{display:grid;gap:28px}
+  .w-team li:nth-child(2){margin-left:22%}
+  .w-sheet{grid-template-columns:minmax(0,1fr)}
+  .w-phrases li{grid-template-columns:28px minmax(0,1fr)}
+  .w-phrases li span{grid-column:2}
+}
 @media (max-width:560px){
-  .w-look{grid-template-columns:minmax(0,1fr)}
   .w-email-row{flex-direction:column}
   .w-join{padding:24px}
 }
