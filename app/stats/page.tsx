@@ -55,7 +55,7 @@ export default function StatsPage() {
       <section className="stats-tiles">{tiles.map(([label, value, note]) => <div key={label}><span>{label}</span><b>{value}</b>{note && <small>{note}</small>}</div>)}</section>
       <section className="stats-panel"><h2>Daily visitors</h2>
         {data.daily.length ? <ol className="stats-bars">{data.daily.map((d) => <li key={String(d.day)} title={`${d.day}: ${d.visitors} visitors, ${d.players} players, ${d.answers} answers`}>
-          <i style={{ height: `${(n(d.visitors) / peak) * 100}%` }}><em style={{ height: `${n(d.visitors) ? (n(d.players) / n(d.visitors)) * 100 : 0}%` }} /></i><span>{String(d.day).slice(5)}</span></li>)}</ol> : <p>No visits yet.</p>}
+          <i style={{ height: `${(n(d.visitors) / peak) * 100}%` }}><em style={{ height: `${n(d.visitors) ? (n(d.players) / n(d.visitors)) * 100 : 0}%` }} /></i><span>{String(d.day).slice(5)}</span></li>)}</ol> : <p>Waiting for the first visit.</p>}
         <p className="stats-legend"><i className="all" />Visitors <i className="play" />Of those, played</p>
       </section>
       <section className="stats-panel"><h2>Do players remember the Tagalog?</h2>
@@ -69,7 +69,7 @@ export default function StatsPage() {
         <section className="stats-panel"><h2>Who’s on the waitlist</h2><table><tbody>
           <tr><td>Learning for a partner</td><td>{n(w.for_partner)}</td></tr><tr><td>For family</td><td>{n(w.for_family)}</td></tr>
           <tr><td>For themselves</td><td>{n(w.for_self)}</td></tr><tr><td>Speak it and would teach</td><td>{n(w.teachers)}</td></tr></tbody></table></section>
-        <section className="stats-panel"><h2>Where signups came from</h2>{data.sources.length ? <table><tbody>{data.sources.map((s) => <tr key={String(s.source)}><td>{s.source}</td><td>{n(s.signups)}</td></tr>)}</tbody></table> : <p>No signups yet.</p>}</section>
+        <section className="stats-panel"><h2>Where signups came from</h2>{data.sources.length ? <table><tbody>{data.sources.map((s) => <tr key={String(s.source)}><td>{s.source}</td><td>{n(s.signups)}</td></tr>)}</tbody></table> : <p>Waiting for the first signup.</p>}</section>
       </div>
       <p className="stats-foot">Last {data.days} days unless marked all time. Visitors are anonymous device IDs, so one person on two devices counts twice. Updated {new Date(data.generated).toLocaleString()}.</p>
     </main>

@@ -56,7 +56,7 @@ function Solved({ challenge, phrase, busy, audioPlaying, countdown, countdownPau
   return <>
     <div className="penalty-score" id="lesson-title">
       {tries === 1 ? <img src="/art/gool.png" alt="Goooool!" /> : <div className="game-title">Rebound!</div>}
-      <div className="penalty-xp">{earned ? `+${earned} XP` : 'No XP for a rebound'}</div>
+      <div className="penalty-xp">{earned ? `+${earned} XP` : 'Rebounds don’t earn XP'}</div>
       <div className="penalty-chips">
         {/* Attributes are stored out of 100 and shown out of 10. */}
         {training && <span className="penalty-chip">{training.label}{gained > 0 ? ` +${gained / 10}` : ' stays the same'}</span>}

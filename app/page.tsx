@@ -16,7 +16,7 @@ async function returning() {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 async function showsGame({ searchParams }: Props) { return (await returning()) || !!(await searchParams).join; }
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  return (await showsGame(props)) ? { title: 'Laro FC — Hyung’s career' } : welcomeMetadata;
+  return (await showsGame(props)) ? { title: 'Laro FC: Hyung’s career' } : welcomeMetadata;
 }
 export default async function Home(props: Props) {
   return (await showsGame(props)) ? <Game /> : <Welcome />;

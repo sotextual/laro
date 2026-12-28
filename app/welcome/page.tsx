@@ -7,8 +7,8 @@ import './family.css';
 import './welcome.css';
 
 export const metadata: Metadata = {
-  title: 'Laro — learn Tagalog through play',
-  description: 'A pixel-art football career game where every big moment is a Tagalog lesson, recorded by the person you are learning it for. Join the waitlist.',
+  title: 'Laro: learn Tagalog by playing a football game',
+  description: 'A pixel-art football career game that teaches Tagalog. The phrases can be recorded by the person you’re learning it for. Join the waitlist.',
 };
 
 // Real phrases from the game's built-in catalog, one from each kind of conversation.
@@ -17,9 +17,9 @@ const SAMPLES = ['galing', 'miss', 'tara', 'kilig', 'okay', 'ano']
   .filter((p): p is (typeof CATALOG)[number] => !!p);
 
 const STAGES = [
-  { title: 'They teach', body: 'Your partner, your lola or your tita adds the phrases they actually say, recorded in their own voice.' },
+  { title: 'They teach', body: 'Your partner, your lola or your tita records the phrases they use at home.' },
   { title: 'You play', body: 'Spin your way through a football career: clubs, trophies, transfers and the odd plot twist.' },
-  { title: 'Tagalog wins', body: 'Every big moment is a quick Tagalog question. Get it right and your player gets better.' },
+  { title: 'You learn', body: 'Each skill you spin comes with a quick Tagalog question. Get it right and the skill goes up.' },
 ];
 
 export default function Welcome() {
@@ -55,7 +55,7 @@ export default function Welcome() {
         <section className="w-sheet f-pad" aria-labelledby="learn">
           <div className="w-learn">
             <h2 id="learn">The Tagalog people actually say</h2>
-            <p className="f-lead">Not textbook sentences. The lambing, the group chat and the dinner table, with every word explained.</p>
+            <p className="f-lead">You’ll learn what gets said in the group chat, at the dinner table and during lambing, with every word explained.</p>
             <figure>
               <img className="w-game" src="/family/game.png" alt="The game: a pixel-art career wheel asking “What position?” over a football pitch under a volcano" width={394} height={870} loading="lazy" />
               <figcaption className="f-small f-soft">The game itself is pixel art. Position, height, clubs and goals all come off the wheel.</figcaption>
@@ -71,7 +71,7 @@ export default function Welcome() {
           <p className="f-lead">
             Laro started as a gift: a game a Filipina made so her partner could follow her family’s jokes, her lola’s questions and the
             lambing in between. We think many people learning Tagalog are doing it for someone they love, and that it should feel like
-            play, not homework.
+            playing.
           </p>
         </section>
 

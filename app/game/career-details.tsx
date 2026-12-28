@@ -119,7 +119,7 @@ export function CareerDetails({ state, onOpenPhrases, onOpenNews }: { state: Car
         <div className="story-grid">
           {history.length
             ? history.slice(0, 3).map((event, index) => <EventCard key={event.id} event={event} latest={index === 0} />)
-            : <div className="empty-story"><PixelBall size={24} /><p>No spins yet.</p></div>}
+            : <div className="empty-story"><PixelBall size={24} /><p>You haven’t spun the wheel yet.</p></div>}
         </div>
       </section>
     </section>
