@@ -8,7 +8,7 @@ const PROJECTS: Project[] = [
   { id: 'ship', name: 'Shipgate', href: 'https://sotextual.github.io/shipgate/', art: <><path d="M-400 24H24"/><circle className="f-g f-mk" cx="24" cy="24" r="17"/><path d="M7 24H24"/><path d="M24 7V41"/><path d="M41 24H448"/></> },
   { id: 'probe', name: 'Probe', href: 'https://github.com/sotextual/probe', art: <><path d="M41 24H448"/><path d="M-400 24H7"/><circle className="f-g f-mk" cx="24" cy="24" r="17"/><path d="M-400 24H24"/><circle className="f-f" cx="26" cy="24" r="5"/></> },
   { id: 'laro', name: 'Laro', href: 'https://laro-fc.jnd11.workers.dev/', art: <><path d="M-400 24H448"/><circle className="f-g f-mk" cx="24" cy="24" r="17"/><path className="f-f" d="M24 15.5l8.1 5.9-3.1 9.5h-10l-3.1-9.5z"/></> },
-  { id: 'dog', name: 'Dogear', href: 'https://github.com/sotextual/dogear', art: <><path d="M-400 24H448"/><path className="f-g f-mk" d="M10 7h18l10 10v24h-28z"/><path d="M28 7v10h10"/><path d="M-400 24H448"/></> },
+  { id: 'dog', name: 'Dogear', href: 'https://dogear-liard.vercel.app/', art: <><path d="M-400 24H448"/><path className="f-g f-mk" d="M10 7h18l10 10v24h-28z"/><path d="M28 7v10h10"/><path d="M-400 24H448"/></> },
   { id: 'nak', name: 'Nak', href: null, art: <><path d="M-400 24H448"/><circle className="f-g f-mk" cx="13.5" cy="24" r="9"/><circle className="f-g f-mk" cx="34.5" cy="24" r="9"/></> },
 ];
 const HERE = 'laro';
