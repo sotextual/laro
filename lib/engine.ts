@@ -65,10 +65,9 @@ export function quizTier(state:Career,remaining=0){
 export const CHECKPOINT_MAX_STEP=1;
 export function phrasePool(phrases:Phrase[],state?:Career,tier=0){
  const seen=state?Object.keys(state.reviews).length:99;
- // Short phrases first; longer ones arrive with practice or later in the career, and the last stretch favors them.
+ // Short phrases first; longer ones arrive with practice or later in the career.
  const cap=tier>=2||seen>=30?3:tier>=1||seen>=8?2:1;
- let pool=phrases.filter(p=>(p.difficulty??1)<=cap);
- if(tier>=3){const long=pool.filter(p=>phraseLevel(p)>=2);if(long.length>=6)pool=long;}
+ const pool=phrases.filter(p=>(p.difficulty??1)<=cap);
  return pool.length?pool:phrases;
 }
 export function choosePhrase(phrases:Phrase[],state:Career,now:number,rng=Math.random):Phrase{

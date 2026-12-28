@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalize,initialCareer,spinCareer,answerChallenge,makeChallenge,upgradePending,upgradeCareer,phraseWeight,nextSeason,restartCareer,phrasePool,isCareerComplete,getSpinQuestion,quizRewards,CAREER_RULES,careerRoundXp,BOOST_SPINS,BOOST_LUCK,quizTier,CHECKPOINT_MAX_STEP,QUIZ_XP,SHOT_COST,takeShot,luckOf,careerTrophies} from '../lib/engine.ts';
+import {normalize,initialCareer,spinCareer,answerChallenge,makeChallenge,upgradePending,upgradeCareer,phraseWeight,nextSeason,restartCareer,phrasePool,isCareerComplete,getSpinQuestion,quizRewards,CAREER_RULES,careerRoundXp,BOOST_SPINS,BOOST_LUCK,quizTier,CHECKPOINT_MAX_STEP,QUIZ_XP,SHOT_COST,takeShot,luckOf,careerTrophies,lookAlikes} from '../lib/engine.ts';
 import * as careerV2 from '../lib/player-career-v2.js';
 import {PHRASE_GUIDE} from '../lib/phrase-guide.ts';
 import * as careerV1 from '../lib/player-career-v1.js';
@@ -339,4 +339,39 @@ test('a young player with room to grow can gain up to five upgrades at a club',(
  while(!/^impc/.test(question.id)){choices.push(advanceCareer(42,choices,()=>.6).record);question=inspectCareer(42,choices).question;}
  const room=inspectCareer(42,choices).profile.stats.filter(s=>s.value!==null&&s.value<90).length;assert.ok(room>=5,`${room} attributes can still grow`);
  assert.deepEqual(question.options.map(o=>o.label),['1','2','3','4','5']);
+});
+
+const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const wordsOf=phrase=>phrase.replace(/[.,!?]/g,'').split(/\s+/).map(w=>w.toLocaleLowerCase());
+const SMALL_WORDS=new Set(['ba','na','po','ka','ko','mo','ako','ikaw','ang','ng','sa','si','mga','ay','hindi','oo','lang','naman']);
+test('fill-in options are real words from other phrases, cased like the answer, and never small grammar words beside a content word',()=>{
+ for(const phrase of CATALOG)for(let seed=1;seed<=5;seed++){
+  const q=makeChallenge(phrase,{seen:3,correct:3,streak:3,due:0,last:0},'q',CATALOG,seeded(seed));if(q.mode!=='recall')continue;
+  const target=phrase.phrase.replace(/[.!?]/g,'').split(/\s+/)[q.missingIndex].replace(/,/g,''),upper=w=>/^\p{Lu}/u.test(w);
+  const others=new Set(CATALOG.filter(x=>x.id!==phrase.id).flatMap(x=>wordsOf(x.phrase)));
+  assert.equal(q.options.length,4,phrase.id);assert.ok(q.options.includes(target),phrase.id);
+  for(const o of q.options.filter(o=>o!==target)){
+   assert.ok(others.has(o.toLocaleLowerCase()),`${phrase.id}: ${o} is not a word from another phrase`);assert.equal(upper(o),upper(target),`${phrase.id}: ${o}`);
+   if(target.length>5)assert.ok(!SMALL_WORDS.has(o.toLocaleLowerCase()),`${phrase.id}: ${o} beside ${target}`);
+  }
+ }
+});
+test('look-alike answers borrow content words from other phrases, not only grammar words',()=>{
+ let borrowed=0;
+ for(const phrase of CATALOG)for(const o of lookAlikes(phrase,CATALOG,seeded(3))){
+  assert.notEqual(normalize(o),normalize(phrase.phrase));const own=new Set(wordsOf(phrase.phrase)),added=wordsOf(o).filter(w=>!own.has(w));assert.ok(added.length<=1,o);
+  if(added[0]&&!SMALL_WORDS.has(added[0])&&added[0].length>5)borrowed++;
+ }
+ assert.ok(borrowed>=20,`${borrowed} borrowed`);
+});
+test('the first hint explains one word, and never by repeating it',()=>{
+ let hints=0;
+ for(const phrase of CATALOG)for(const hint of makeChallenge(phrase,undefined,'q',CATALOG,seeded(1)).hints){
+  const m=/^“(.+)” means (.+)\.$/.exec(hint);assert.ok(m,hint);assert.notEqual(m[2],'undefined');assert.notEqual(m[1].toLowerCase(),m[2].toLowerCase());hints++;
+ }
+ assert.ok(hints>40);
+});
+test('lucky spins start from zero and stop at six',()=>{
+ const from=boost=>{const s={...trainingRound(),boost};return answerChallenge(s,CATALOG,answerFor(s.pending),now).state.boost;};
+ assert.equal(from(0),3);assert.equal(from(undefined),3);assert.equal(from(2),5);assert.equal(from(5),6);
 });
