@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {EVENT_NAMES, EVENTS_INDEX_SQL, EVENTS_SQL, STATS_QUERIES, cleanEvents, recallGap} from '../lib/analytics.ts';
+import {EVENT_NAMES, EVENTS_INDEX_SQL, EVENTS_SQL, MIN_LEARNING_PLAYERS, STATS_QUERIES, cleanEvents, learningResult, recallGap} from '../lib/analytics.ts';
 import {WAITLIST_SQL, parseSignup} from '../lib/waitlist.ts';
 
 const NOW = Date.UTC(2026, 10, 16, 12);
@@ -255,4 +255,58 @@ test('recall groups first tries by time since last practice', (t) => {
     new: {answers: 3, correct: 1, players: 2}, same_day: {answers: 2, correct: 2, players: 1},
     days: {answers: 2, correct: 1, players: 1}, week: {answers: 2, correct: 1, players: 2},
   });
+});
+
+// ---------- does it teach? ----------
+
+test('learning keeps one row per player with enough answers before and after', (t) => {
+  if (!DatabaseSync) return t.skip(sqliteError);
+  const db = freshDb();
+  const answers = (gap_h, results, first = true) => results.map((correct) => ev('quiz_answer', NOW, {correct, first, gap_h}));
+  store(db, vid('a'), [...answers(-1, [true, false, false]), ...answers(24, [true, true, true, false]), ...answers(23.9, [true]), ...answers(48, [true], false)]);
+  store(db, vid('b'), [...answers(-1, [true, true, true]), ...answers(24, [true, true])]); // two later answers: too few
+  store(db, vid('c'), answers(48, [true, true, true])); // never seen a new phrase
+  const rows = db.prepare(STATS_QUERIES.learning).all().map(plain);
+  assert.deepEqual(rows, [{new_answers: 3, new_correct: 1, later_answers: 4, later_correct: 3}]);
+});
+
+const row = (new_correct, later_correct) => ({new_answers: 10, new_correct, later_answers: 10, later_correct});
+
+test('learningResult says nothing until enough players can be compared', () => {
+  assert.deepEqual(learningResult([]), {verdict: 'too_few', players: 0});
+  const few = Array(MIN_LEARNING_PLAYERS - 1).fill(row(2, 9));
+  assert.deepEqual(learningResult(few), {verdict: 'too_few', players: MIN_LEARNING_PLAYERS - 1});
+  assert.equal(learningResult([...few, {new_answers: 2, new_correct: 0, later_answers: 9, later_correct: 9}]).verdict, 'too_few');
+  assert.equal(learningResult([...few, row(2, 9)]).verdict, 'remembering');
+});
+
+test('learningResult gives the average change and a 95% range', () => {
+  const rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((later) => row(1, later)); // changes 0.0 to 0.9
+  const r = learningResult(rows);
+  assert.equal(r.players, 10);
+  assert.ok(Math.abs(r.change - 0.45) < 1e-9);
+  // Student's t for 9 degrees of freedom is 2.262, and the standard error here is 0.09574.
+  assert.ok(Math.abs(r.high - r.change - 2.262 * 0.09574) < 5e-4, String(r.high - r.change));
+  assert.ok(Math.abs(r.change - r.low - (r.high - r.change)) < 1e-9);
+  assert.equal(r.verdict, 'remembering');
+  assert.equal(learningResult(rows.map((x) => row(x.later_correct, 1))).verdict, 'worse');
+  assert.equal(learningResult(rows.map((x, i) => (i % 2 ? row(5, 7) : row(7, 5)))).verdict, 'unclear');
+});
+
+// The measure itself gets tested on made-up players whose true answer is known.
+test('learningResult rarely claims learning that is not there, and finds learning that is', () => {
+  let seed = 7;
+  const rng = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const right = (n, chance) => { let c = 0; for (let i = 0; i < n; i++) c += rng() < chance; return c; };
+  const share = (gain, players) => {
+    let claimed = 0;
+    for (let run = 0; run < 1000; run++) {
+      const rows = Array.from({length: players}, () => { const skill = 0.3 + rng() * 0.4; return {new_answers: 8, new_correct: right(8, skill), later_answers: 8, later_correct: right(8, skill + gain)}; });
+      claimed += learningResult(rows).verdict === 'remembering';
+    }
+    return claimed / 1000;
+  };
+  const falseAlarms = share(0, 20), found = share(0.2, 20);
+  assert.ok(falseAlarms < 0.05, `claimed learning in ${falseAlarms * 100}% of groups that learned nothing`);
+  assert.ok(found > 0.8, `found a 20-point gain in only ${found * 100}% of groups`);
 });

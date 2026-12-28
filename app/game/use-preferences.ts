@@ -16,6 +16,7 @@ export function usePreferences() {
     if (saved) {
       try {
         const preferences = JSON.parse(saved);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- see above: only readable after mount
         setSpeed(preferences.speed || 1);
         setSound(preferences.sound !== false);
         setMusic(preferences.music !== false);

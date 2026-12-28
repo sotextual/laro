@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalize,initialCareer,spinCareer,answerChallenge,makeChallenge,upgradePending,upgradeCareer,phraseWeight,nextSeason,restartCareer,phrasePool,isCareerComplete,getSpinQuestion,quizRewards,CAREER_RULES,careerRoundXp,BOOST_SPINS,BOOST_LUCK,quizTier,CHECKPOINT_MAX_STEP,QUIZ_XP,SHOT_COST,takeShot} from '../lib/engine.ts';
+import {normalize,initialCareer,spinCareer,answerChallenge,makeChallenge,upgradePending,upgradeCareer,phraseWeight,nextSeason,restartCareer,phrasePool,isCareerComplete,getSpinQuestion,quizRewards,CAREER_RULES,careerRoundXp,BOOST_SPINS,BOOST_LUCK,quizTier,CHECKPOINT_MAX_STEP,QUIZ_XP,SHOT_COST,takeShot,luckOf,careerTrophies,lookAlikes} from '../lib/engine.ts';
 import * as careerV2 from '../lib/player-career-v2.js';
 import {PHRASE_GUIDE} from '../lib/phrase-guide.ts';
 import * as careerV1 from '../lib/player-career-v1.js';
@@ -280,4 +280,119 @@ test('familiar phrases get look-alike wrong answers that cannot be learned by re
  }
  const seen=new Set();for(let i=0;i<10;i++){const rng=(()=>{let n=i*7+3;return()=>(n=(n*73+11)%101)/101;})();seen.add(makeChallenge(miss,review(2),'v',CATALOG,rng).options.slice().sort().join('|'));}
  assert.ok(seen.size>=5,'the set of options changes from one time to the next');
+});
+
+// Each test below was added after a deliberately planted mistake went unnoticed by the suite.
+test('luck is on only while boosted spins remain',()=>{
+ assert.equal(luckOf({}),0);assert.equal(luckOf({boost:0}),0);assert.equal(luckOf({boost:1}),BOOST_LUCK);
+});
+test('a career with no rounds left to come is on the hardest quizzes',()=>{
+ const at=(done,remaining)=>quizTier({...initialCareer(42),builder:{seed:42,choices:Array(done).fill({})}},remaining);
+ assert.equal(at(1),2);assert.equal(at(1,1),1);assert.equal(at(1,9),0);
+});
+test('a preferred nationality only fixes the nationality wheel',()=>{
+ let s=restartCareer(initialCareer(42),'Philippines');const position=getSpinQuestion(s,CATALOG,now);
+ assert.notEqual(position.id,'nationality');assert.ok(position.options.every(o=>!o.blocked),'every position can still come up');
+ assert.ok(position.options.filter(o=>o.weight>0).length>1);
+ while(getSpinQuestion(s,CATALOG,now).id!=='nationality')s=spinCareer(s,CATALOG,'x',now,()=>.6).state;
+ const open=getSpinQuestion(s,CATALOG,now).options.filter(o=>!o.blocked);assert.deepEqual(open.map(o=>o.label),['Philippines']);
+ delete s.preferredNationality;assert.ok(getSpinQuestion(s,CATALOG,now).options.every(o=>!o.blocked));
+});
+test('an old open quiz is rebuilt as the same kind of exercise, with typing turned into word order',()=>{
+ for(const [before,after]of [['meaning','meaning'],['translate','translate'],['recall','recall'],['build','build'],['type','build']]){
+  const s=initialCareer(42);s.pending={id:'old',phraseId:p.id,mode:before,options:[],prompt:'',first:false,tries:1,solved:false};
+  const next=upgradePending(s,CATALOG).pending;assert.equal(next.mode,after,before);assert.equal(next.revision,2);assert.equal(next.tries,1);
+ }
+});
+test('every trophy is counted from its own career total',()=>{
+ const profile={euro:{UCL:1,UEL:2,UECL:3},leaguesN:4,cupsN:5,wcWins:6,contWins:7,ballonN:8,boots:9,toty:10,pots:11};
+ const expected={ucl:1,uel:2,uecl:3,league:4,cup:5,world:6,continental:7,ballon:8,boot:9,toty:10,pots:11};
+ assert.deepEqual(careerTrophies(profile),expected);
+ assert.deepEqual(careerTrophies({}),Object.fromEntries(Object.keys(expected).map(k=>[k,0])));
+});
+test('the cabinet adds a new career to the trophies already won',()=>{
+ const won={...initialCareer(42),trophies:{league:20}};let s=won,i=0,awards=0;
+ while(!isCareerComplete(s)){
+  const before=careerTrophies(s.profile),r=spinCareer(s,CATALOG,`cabinet-${i++}`,now,()=>.6),after=careerTrophies(r.state.profile);s=r.state;s.pending=null;
+  const gained=Object.keys(after).filter(k=>after[k]>(before[k]||0));assert.equal(!!r.event.awardId,gained.length>0);if(gained.length){awards++;assert.ok(gained.includes(r.event.awardId));}
+ }
+ assert.ok(awards>0);const career=careerTrophies(s.profile);
+ for(const [k,n]of Object.entries(career))assert.equal(s.trophies[k]||0,n+(k==='league'?20:0),k);
+});
+test('asking whether an award was won pays nothing; only the count does',()=>{
+ assert.equal(careerRoundXp('bootsD',1,'Yes'),0);assert.equal(careerRoundXp('ballon',1,'Yes'),0);
+ assert.equal(careerRoundXp('boots',1,'2'),20);assert.equal(careerRoundXp('ballonN',1,'2'),50);
+});
+test('uneven wheels start at zero and put the first slice under the pointer',()=>{
+ const segments=wheelSegments([{weight:1},{weight:3},{weight:0}].map((o,i)=>({id:String(i),label:'',color:'',...o})));
+ assert.deepEqual(segments.map(s=>[s.start,s.end]),[[0,90],[90,360],[360,360]]);
+ assert.equal(segments[0].offset,45);assert.equal(segments[0].mid,0);assert.equal(segments[1].mid,180);
+ assert.deepEqual(segments.map(s=>s.probability),[.25,.75,0]);
+});
+test('an open quiz shows its own cue, and the phrase only when it has none',()=>{
+ const q={id:'q',phraseId:p.id,mode:'recall',options:[],prompt:'',first:false,tries:0,solved:false};
+ assert.equal(quizView({...q,cue:'Ang _____ mo'},p).title,'Ang _____ mo');assert.equal(quizView(q,p).title,p.phrase);
+ assert.equal(quizView({...q,cue:'Ang _____ mo',solved:true},p).title,p.phrase);
+});
+test('a young player with room to grow can gain up to five upgrades at a club',()=>{
+ const choices=[];let question=inspectCareer(42,choices).question;
+ while(!/^impc/.test(question.id)){choices.push(advanceCareer(42,choices,()=>.6).record);question=inspectCareer(42,choices).question;}
+ const room=inspectCareer(42,choices).profile.stats.filter(s=>s.value!==null&&s.value<90).length;assert.ok(room>=5,`${room} attributes can still grow`);
+ assert.deepEqual(question.options.map(o=>o.label),['1','2','3','4','5']);
+});
+
+const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const wordsOf=phrase=>phrase.replace(/[.,!?]/g,'').split(/\s+/).map(w=>w.toLocaleLowerCase());
+const SMALL_WORDS=new Set(['ba','na','po','ka','ko','mo','ako','ikaw','ang','ng','sa','si','mga','ay','hindi','oo','lang','naman']);
+test('fill-in options are real words from other phrases, cased like the answer, and never small grammar words beside a content word',()=>{
+ for(const phrase of CATALOG)for(let seed=1;seed<=5;seed++){
+  const q=makeChallenge(phrase,{seen:3,correct:3,streak:3,due:0,last:0},'q',CATALOG,seeded(seed));if(q.mode!=='recall')continue;
+  const target=phrase.phrase.replace(/[.!?]/g,'').split(/\s+/)[q.missingIndex].replace(/,/g,''),upper=w=>/^\p{Lu}/u.test(w);
+  const others=new Set(CATALOG.filter(x=>x.id!==phrase.id).flatMap(x=>wordsOf(x.phrase)));
+  assert.equal(q.options.length,4,phrase.id);assert.ok(q.options.includes(target),phrase.id);
+  for(const o of q.options.filter(o=>o!==target)){
+   assert.ok(others.has(o.toLocaleLowerCase()),`${phrase.id}: ${o} is not a word from another phrase`);assert.equal(upper(o),upper(target),`${phrase.id}: ${o}`);
+   if(target.length>5)assert.ok(!SMALL_WORDS.has(o.toLocaleLowerCase()),`${phrase.id}: ${o} beside ${target}`);
+  }
+ }
+});
+test('look-alike answers borrow content words from other phrases, not only grammar words',()=>{
+ let borrowed=0;
+ for(const phrase of CATALOG)for(const o of lookAlikes(phrase,CATALOG,seeded(3))){
+  assert.notEqual(normalize(o),normalize(phrase.phrase));const own=new Set(wordsOf(phrase.phrase)),added=wordsOf(o).filter(w=>!own.has(w));assert.ok(added.length<=1,o);
+  if(added[0]&&!SMALL_WORDS.has(added[0])&&added[0].length>5)borrowed++;
+ }
+ assert.ok(borrowed>=20,`${borrowed} borrowed`);
+});
+test('the first hint explains one word, and never by repeating it',()=>{
+ let hints=0;
+ for(const phrase of CATALOG)for(const hint of makeChallenge(phrase,undefined,'q',CATALOG,seeded(1)).hints){
+  const m=/^“(.+)” means (.+)\.$/.exec(hint);assert.ok(m,hint);assert.notEqual(m[2],'undefined');assert.notEqual(m[1].toLowerCase(),m[2].toLowerCase());hints++;
+ }
+ assert.ok(hints>40);
+});
+test('lucky spins start from zero and stop at six',()=>{
+ const from=boost=>{const s={...trainingRound(),boost};return answerChallenge(s,CATALOG,answerFor(s.pending),now).state.boost;};
+ assert.equal(from(0),3);assert.equal(from(undefined),3);assert.equal(from(2),5);assert.equal(from(5),6);
+});
+test('a phrase comes back after 4 hours, 1 day, 3 days, then 7, and after 5 minutes when missed',()=>{
+ const HOUR=36e5,quiz=()=>makeChallenge(p,undefined,'q',CATALOG,()=>.5);let s=initialCareer(42);
+ for(const [i,hours]of [4,24,72,168,168].entries()){
+  s.pending=quiz();s=answerChallenge(s,CATALOG,p.meaning,now).state;const r=s.reviews[p.id];
+  assert.equal(r.due-now,hours*HOUR);assert.deepEqual([r.seen,r.correct,r.streak,r.last],[i+1,i+1,i+1,now]);
+ }
+ s.pending=quiz();s=takeShot(answerChallenge(s,CATALOG,'wrong',now).state,'bullseye');s=answerChallenge(s,CATALOG,p.meaning,now).state;
+ const r=s.reviews[p.id];assert.equal(r.due-now,5*6e4);assert.deepEqual([r.seen,r.correct,r.streak],[6,5,0]);
+});
+test('a fill-in never offers a word already in the sentence or one that means the same',()=>{
+ const twin={raw:'daw',daw:'raw',rin:'din',din:'rin',po:'ho',ho:'po',lang:'lamang',lamang:'lang'};
+ for(const phrase of CATALOG)for(let seed=1;seed<=5;seed++){
+  const q=makeChallenge(phrase,{seen:3,correct:3,streak:3,due:0,last:0},'q',CATALOG,seeded(seed));if(q.mode!=='recall')continue;
+  const words=wordsOf(phrase.phrase),target=words[q.missingIndex],wrong=q.options.map(o=>o.toLocaleLowerCase()).filter(o=>o!==target);
+  for(const o of wrong)assert.ok(!words.includes(o)&&o!==twin[target],`${phrase.id}: ${o}`);
+ }
+});
+test('attribute rounds pay by result, and name the attribute',()=>{
+ for(const id of ['stat0','stat5','weakf','skillm'])assert.equal(careerRoundXp(id,3,''),4,id);
+ const s=trainingRound();assert.equal(s.history[0].question.length>0,true);assert.match(s.history[0].reward,/· Pace checkpoint$/i);
 });

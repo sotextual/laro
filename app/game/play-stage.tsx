@@ -104,8 +104,9 @@ function WildcardGrid({ drawing, picked }: { drawing: boolean; picked?: number }
 /** Counts up to a career total, fast at first and slowing into the final number. */
 function Counter({ target, rolling, duration }: { target: number; rolling: boolean; duration: number }) {
   const [value, setValue] = useState(0);
+  if (!target && value) setValue(0);
   useEffect(() => {
-    if (!target) { setValue(0); return; }
+    if (!target) return;
     let frame = 0, startedAt = 0;
     const step = (now: number) => {
       startedAt ||= now;
