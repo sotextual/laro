@@ -1,6 +1,6 @@
 'use client';
 // Small pieces shared by several screens.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { GLASSES, Sprite } from '../art';
 import type { View } from './question';
@@ -20,7 +20,7 @@ export function trapTab(event: KeyboardEvent, dialog: HTMLElement | null, select
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
-  close.current = onClose;
+  useLayoutEffect(() => { close.current = onClose; });
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     dialog.current?.focus();

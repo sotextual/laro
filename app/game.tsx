@@ -34,7 +34,7 @@ const NAVIGATION: [View, string][] = [['career', 'Play'], ['phrasebook', 'Phrase
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function Game() {
-  const { snapshot, latest, setSnapshot, load, request, act } = useCareer();
+  const { snapshot, readLatest, setSnapshot, load, request, act } = useCareer();
   const preferences = usePreferences();
   const { speed, setSpeed, sound, setSound, music, setMusic, glasses, setGlasses, reduced } = preferences;
   const online = useOnline();
@@ -80,13 +80,15 @@ export default function Game() {
   const spinDuration = reduced ? 90 : (auto ? 1500 : 2300) / speed;
 
   // Some questions can't say how many rounds remain, so the bar keeps its last known value.
-  const progress = useRef(0), answered = state.builder?.choices.length || 0;
-  if (complete) progress.current = 100;
-  else if (question.remaining !== undefined) progress.current = Math.round(answered / Math.max(1, answered + question.remaining) * 100);
+  const [lastProgress, setLastProgress] = useState(0), answered = state.builder?.choices.length || 0;
+  const progress = complete ? 100
+    : question.remaining === undefined ? lastProgress
+      : Math.round(answered / Math.max(1, answered + question.remaining) * 100);
+  if (progress !== lastProgress) setLastProgress(progress);
 
   const finishedProfile = complete && !result ? profile : undefined;
   const specialRound = isWildcard(question) || isPlotTwist(question);
-  const workspaceHeight = useRef(0);
+  const [workspaceHeight, setWorkspaceHeight] = useState(0);
   useReturnToWheel(lessonOpen, view);
   useScrollLock(lessonOpen || !!dialog || !!openPhrase || !!editing);
 
@@ -137,11 +139,14 @@ export default function Game() {
     document.addEventListener('visibilitychange', pauseWhenHidden);
     return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
   }, []);
-  useEffect(() => {
+  // A new quiz starts with a clean board and a full countdown.
+  const [quizId, setQuizId] = useState(pending?.id);
+  if (quizId !== pending?.id) {
+    setQuizId(pending?.id);
     setTiles([]);
     setCountdownPaused(false);
     setCountdown(AUTO_CONTINUE_SECONDS);
-  }, [pending?.id]);
+  }
 
   /** Runs one server action at a time, and shows its error if it fails. */
   async function exclusively(setWorking: (working: boolean) => void, action: () => Promise<void>) {
@@ -166,7 +171,7 @@ export default function Game() {
   }
 
   const spin = useCallback(async () => {
-    const before = latest.current;
+    const before = readLatest();
     if (locked.current || !before || before.state.pending || isCareerComplete(before.state)) return;
     locked.current = true;
     arcade.unlock();
@@ -187,7 +192,7 @@ export default function Game() {
       else setRotation(landingRotation(spun.options, event.optionIndex ?? 0));
       arcade.spin(spinDuration);
       await wait(spinDuration + 90);
-      workspaceHeight.current = document.querySelector('.workspace')?.getBoundingClientRect().height || document.documentElement.scrollHeight;
+      setWorkspaceHeight(document.querySelector('.workspace')?.getBoundingClientRect().height || document.documentElement.scrollHeight);
       setSnapshot(next);
       setResult(event);
       arcade.result(!!event.awardId);
@@ -202,31 +207,33 @@ export default function Game() {
       setBusy(false);
       setSpinning(false);
     }
-  }, [spinDuration, latest, request, setSnapshot]);
+  }, [spinDuration, readLatest, request, setSnapshot]);
 
   const interrupted = view !== 'career' || dialog === 'settings' || dialog === 'help' || audio.playing;
+  const finished = complete && !result;
+  if (auto && finished && !busy && !pending && !interrupted && !openPhrase) setAuto(false);
   // Auto-spin: show each result for a moment, then spin again. It waits for quizzes and stops at the end.
   useEffect(() => {
-    if (!auto || busy || (pending && !result) || interrupted || openPhrase) return;
-    if (!result && complete) { setAuto(false); return; }
+    if (!auto || finished || busy || (pending && !result) || interrupted || openPhrase) return;
     const timer = result
       ? setTimeout(() => { clearRound(); if (complete) setAuto(false); }, 1100 / speed)
       : setTimeout(spin, 600 / speed);
     return () => clearTimeout(timer);
-  }, [auto, busy, pending, result, complete, interrupted, openPhrase, speed, spin]);
-  // Auto-spin also leaves a solved quiz, after a countdown the player can pause.
-  useEffect(() => {
-    if (!auto || !pending?.solved || countdownPaused || answerBusy || interrupted) return;
-    if (countdown <= 0) { void continueCareer(); return; }
-    const timer = setTimeout(() => setCountdown((seconds) => seconds - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [auto, pending?.solved, countdownPaused, answerBusy, countdown, interrupted]);
+  }, [auto, finished, busy, pending, result, complete, interrupted, openPhrase, speed, spin]);
 
   const continueCareer = () => exclusively(setAnswerBusy, async () => {
     await act('continue');
     clearRound();
     setCountdownPaused(false);
   });
+  // Auto-spin also leaves a solved quiz, after a countdown the player can pause.
+  useEffect(() => {
+    if (!auto || !pending?.solved || countdownPaused || answerBusy || interrupted) return;
+    const timer = countdown > 0
+      ? setTimeout(() => setCountdown((seconds) => seconds - 1), 1000)
+      : setTimeout(() => { void continueCareer(); }, 0);
+    return () => clearTimeout(timer);
+  }, [auto, pending?.solved, countdownPaused, answerBusy, countdown, interrupted]);
 
   const answer = (text: string) => {
     if (!pending || pending.solved) return;
@@ -335,7 +342,7 @@ export default function Game() {
     <div className={`app-shell ${view === 'career' ? 'play-mode' : ''} ${glasses ? 'glasses-mode' : ''}`}>
       {view === 'career' && <Scene mode={chooseScene()} keeper={lessonOpen && !lessonSolved} fireworks={lessonSolved} still={reduced} glasses={glasses} />}
 
-      {lesson && <div aria-hidden="true" style={{ height: workspaceHeight.current }} />}
+      {lesson && <div aria-hidden="true" style={{ height: workspaceHeight }} />}
       {!lesson && (
         <div className="workspace">
           {view !== 'career' && (
@@ -365,7 +372,7 @@ export default function Game() {
             {view === 'career' && (
               <div id="career-quest" tabIndex={-1} className="play-screen">
                 <div className="play-stage">
-                  <Hud state={state} progress={progress.current} glasses={glasses} onToggleGlasses={toggleGlasses} onSettings={() => setDialog('settings')} />
+                  <Hud state={state} progress={progress} glasses={glasses} onToggleGlasses={toggleGlasses} onSettings={() => setDialog('settings')} />
                   {finishedProfile
                     ? <CareerCard profile={finishedProfile} trophies={state.trophies} glasses={glasses} />
                     : <Round

@@ -23,6 +23,11 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  {
+    // The server picks the landing page or the game for "/" from the visitor's cookie, so links to it load the page in full.
+    files: ["app/welcome/**/*.tsx"],
+    rules: { "@next/next/no-html-link-for-pages": "off" },
+  },
 ]);
 
 export default eslintConfig;
