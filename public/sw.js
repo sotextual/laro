@@ -3,9 +3,9 @@
 // cached at install so the offline game page actually runs. Changes (spins, answers, signups, analytics)
 // are never cached or replayed here: they need a connection, and analytics events wait in the page's own
 // queue until the device is back online.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const PAGES = `laro-pages-${VERSION}`, STATIC = `laro-static-${VERSION}`, DATA = `laro-data-${VERSION}`;
-const SHELL = ['/play', '/welcome', '/offline.html', '/manifest.webmanifest', '/art/base-day.png', '/art/base-dusk.png', '/art/base-night.png', '/art/clouds-day.png', '/art/clouds-dusk.png', '/art/clouds-night.png', '/art/grass-day.png', '/art/grass-dusk.png', '/art/grass-night.png', '/art/keeper.png', '/art/jeep.png', '/fonts/pixelify-sans.woff2', '/fonts/laro-pixel.woff'];
+const SHELL = ['/play', '/welcome', '/offline.html', '/manifest.webmanifest', '/art/base-day.png', '/art/base-dusk.png', '/art/base-night.png', '/art/clouds-day.png', '/art/clouds-dusk.png', '/art/clouds-night.png', '/art/grass-day.png', '/art/grass-dusk.png', '/art/grass-night.png', '/art/keeper.png', '/art/jeep.png', '/fonts/pixelify-sans.woff2', '/fonts/laro-pixel.woff', '/fonts/lexend.woff2', '/family/ball.webp', '/family/wheel.webp', '/family/game.png'];
 
 // Caches a page and every script, style and preload it references, so it can run offline.
 async function cachePageWithAssets(url) {
