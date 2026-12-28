@@ -59,11 +59,13 @@ An invite grants learner membership in the selected career, not creator permissi
 | `lib/catalog.ts`, `lib/phrase-guide.ts` | The phrases and their word-by-word notes. |
 | `lib/player-career.js`, `lib/player-career-v1.js`, `lib/player-career-v2.js` | The seeded career builder and its branching questions; v1 and v2 are frozen copies for older saves. |
 | `lib/server.ts`, `app/api/[...route]/route.ts` | Identity, membership, atomic saves, and the HTTP API. |
-| `app/game.tsx`, `app/art.tsx` | The game UI, quiz, phrasebook, studio, The Wire, trophy cabinet, pixel art, and weighted wheel. |
+| `app/game.tsx` | The game loop: spin, quiz, penalty shot, continue, and auto-spin. |
+| `app/game/` | One file per part of the screen (`play-stage`, `lesson`, `screens`, `news-desk`, `dialogs`) and hooks for saved data, preferences, and phrase audio (`use-*`). |
+| `app/art.tsx` | The pixel art, jersey, and weighted wheel. |
 | `lib/arcade.ts` | The music and sound effects, synthesized with Web Audio. |
 | `lib/united.ts`, `lib/newsdesk.ts` | Fetching United headlines and grouping them into storylines. |
 
-`components/ui/`, `vendor/`, and most of `scripts/` are framework and hosting scaffolding. `app/game.tsx`, `app/art.tsx`, `app/globals.css`, and `lib/player-career-v1.js` were recovered from a compiled deployment, so their local names are short and the stylesheet is compiled.
+`components/ui/`, `vendor/`, and most of `scripts/` are framework and hosting scaffolding. `app/globals.css` and `lib/player-career-v1.js` were recovered from a compiled deployment, so the stylesheet is compiled and the career file's local names are short.
 
 ## Local development
 
