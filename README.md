@@ -83,6 +83,10 @@ Requires Node.js 22.13+ and the lockfile's package manager.
 
 The database bindings are declared in `.openai/hosting.json`. Deployments apply the committed Drizzle migrations. No LLM API key or external paid service is needed.
 
+## Vercel
+
+Vercel serves the pages with Next.js (`vercel.json`, `next.config.ts`). It has no database: each `/api` call goes through `app/backend` to the Cloudflare copy, so both addresses share the same careers, recordings and waitlist. Guest cookies belong to one address, so a career started on one does not follow the player to the other without an invite. Uploads through Vercel are limited to 4.5 MB. Keep the Cloudflare copy running, because Vercel depends on it. Previews use the live database too.
+
 ## Deploy a public copy to Cloudflare
 
 The app runs anonymously without the managed host's sign-in (visitors get an opaque device cookie), so it can be deployed to any Cloudflare account. Requires Node.js 22.13+.
