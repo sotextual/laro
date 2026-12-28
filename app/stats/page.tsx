@@ -2,14 +2,22 @@
 // Founder dashboard. Only aggregate numbers, and only with the STATS_KEY secret. The key is read from
 // the address's #key=… part, which browsers never send to the server, then kept for this tab only.
 import { useEffect, useState } from 'react';
-import { MIN_RECALL_ANSWERS } from '@/lib/analytics';
+import { MIN_LEARNING_PLAYERS, MIN_PLAYER_ANSWERS, MIN_RECALL_ANSWERS, type LearningResult } from '@/lib/analytics';
 import './stats.css';
 
 type Row = Record<string, number | string | null>;
-type Stats = { days: number; totals: Row; daily: Row[]; retention: Row; waitlist: Row; sources: Row[]; recall: Row[]; generated: string };
+type Stats = { days: number; totals: Row; daily: Row[]; retention: Row; waitlist: Row; sources: Row[]; recall: Row[]; learning: LearningResult; generated: string };
 const n = (v: unknown) => Number(v) || 0;
 const pct = (a: unknown, b: unknown) => (n(b) ? `${Math.round((n(a) / n(b)) * 100)}%` : '—');
 const RECALL_ROWS: [string, string][] = [['new', 'First time seeing it'], ['same_day', 'Again within a day'], ['days', '1 to 6 days later'], ['week', '7 or more days later']];
+
+const points = (v = 0) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}`;
+function learningText({ verdict, players, change, low, high }: LearningResult) {
+  if (verdict === 'too_few') return `Not known yet: ${players} of the ${MIN_LEARNING_PLAYERS} players needed. Each needs ${MIN_PLAYER_ANSWERS} new phrases and ${MIN_PLAYER_ANSWERS} answers a day or more after practising.`;
+  const range = `${points(change)} points (likely between ${points(low)} and ${points(high)}, ${players} players)`;
+  if (verdict === 'remembering') return `Yes. Players do better on phrases they practised at least a day ago than on new ones: ${range}.`;
+  return verdict === 'worse' ? `No. Players do worse on practised phrases than on new ones: ${range}.` : `Can’t tell yet. The difference could still be zero: ${range}.`;
+}
 
 export default function StatsPage() {
   const [key, setKey] = useState('');
@@ -19,14 +27,14 @@ export default function StatsPage() {
   useEffect(() => {
     const fromHash = new URLSearchParams(location.hash.slice(1)).get('key');
     if (fromHash) { sessionStorage.setItem('laro-stats-key', fromHash); history.replaceState(null, '', '/stats'); }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the key lives in the address and this tab, which the server can't see
     setKey(fromHash || sessionStorage.getItem('laro-stats-key') || '');
   }, []);
   useEffect(() => {
     if (!key) return;
-    setError('');
     fetch(`/api/stats?days=${days}`, { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' })
       .then(async (r) => { if (!r.ok) throw new Error(r.status === 404 ? 'That key doesn’t match, or the stats key isn’t set up yet.' : 'Could not load the numbers.'); return r.json() as Promise<Stats>; })
-      .then(setData).catch((e) => { setData(null); setError(e.message); });
+      .then((stats) => { setData(stats); setError(''); }).catch((e) => { setData(null); setError(e.message); });
   }, [key, days]);
 
   if (!key || (!data && error)) return (
@@ -59,6 +67,7 @@ export default function StatsPage() {
         <p className="stats-legend"><i className="all" />Visitors <i className="play" />Of those, played</p>
       </section>
       <section className="stats-panel"><h2>Do players remember the Tagalog?</h2>
+        <p>{learningText(data.learning)} All time, comparing each player with themselves.</p>
         <table><thead><tr><th scope="col">Last practised</th><th scope="col">Right on first try</th><th scope="col">Answers</th><th scope="col">Players</th></tr></thead><tbody>
           {RECALL_ROWS.map(([id, label]) => { const row = data.recall.find((x) => x.bucket === id), answers = n(row?.answers);
             return <tr key={id}><td>{label}</td><td>{answers >= MIN_RECALL_ANSWERS ? pct(row?.correct, answers) : 'Too few yet'}</td><td>{answers}</td><td>{n(row?.players)}</td></tr>; })}
