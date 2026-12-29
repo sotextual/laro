@@ -1,0 +1,23 @@
+{
+  "appId": "app.playlaro.ios",
+  "appName": "Laro FC",
+  "webDir": "dist",
+  "backgroundColor": "#080f1b",
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#080f1b",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

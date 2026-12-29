@@ -104,6 +104,10 @@ Later deploys: `pnpm build && LARO_D1_ID=<database_id> node scripts/deploy-cloud
 
 The managed host's "sign in with ChatGPT" route is not available on a self-hosted copy; everything else works anonymously. The deploy script sets `LARO_DISABLE_HOST_AUTH=1` so the Worker ignores the host's identity header, which anyone could forge without that host in front of it.
 
+## iPhone app
+
+[`mobile/`](mobile/README.md) turns the game into an iPhone app with Capacitor.
+
 ## Checks
 
 ```sh

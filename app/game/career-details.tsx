@@ -81,7 +81,7 @@ function EventCard({ event, latest }: { event: CareerEvent; latest: boolean }) {
   );
 }
 
-export function CareerDetails({ state, onOpenPhrases, onOpenNews }: { state: Career; onOpenPhrases: (category: Category) => void; onOpenNews: () => void }) {
+export function CareerDetails({ state, onOpenPhrases, onOpenNews }: { state: Career; onOpenPhrases: (category: Category) => void; onOpenNews?: () => void }) {
   const { profile, history } = state;
   return (
     <section className="career-details" aria-label="Career details">
@@ -100,7 +100,7 @@ export function CareerDetails({ state, onOpenPhrases, onOpenNews }: { state: Car
           </div>
           <div className="united-scarf" aria-hidden="true"><span>UNITED</span><b>07</b><span>HYUNG</span></div>
         </div>
-        <UnitedTeaser onOpen={onOpenNews} />
+        {onOpenNews && <UnitedTeaser onOpen={onOpenNews} />}
       </section>
       <section className="culture-edit" aria-labelledby="culture-title">
         <div className="culture-heading"><span className="eyebrow">TAGLISH</span><h2 id="culture-title">Conversations</h2></div>

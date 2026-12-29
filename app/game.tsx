@@ -9,6 +9,7 @@ import { CATALOG } from '@/lib/catalog';
 import { getSpinQuestion, initialCareer, isCareerComplete, type ShotResult } from '@/lib/engine';
 import { GLASSES_OFF, GLASSES_ON } from '@/lib/lines';
 import { quizView } from '@/lib/quiz';
+import { inApp, siteOrigin } from '@/lib/shell';
 import type { CareerEvent, Category, Phrase, SpinQuestion } from '@/lib/types';
 import { landingRotation } from '@/lib/wheel';
 import { PixelBall } from './art';
@@ -330,14 +331,16 @@ export default function Game() {
   async function copyInvite() {
     if (!snapshot?.invite) return;
     try {
-      await navigator.clipboard.writeText(`${location.origin}/?join=${snapshot.invite}`);
+      await navigator.clipboard.writeText(`${siteOrigin()}/?join=${snapshot.invite}`);
       setNotice('Career invite copied.');
     } catch {
       setNotice('Clipboard unavailable. Try again in a browser tab.');
     }
   }
 
-  const navigation: [View, string][] = snapshot?.role === 'owner' ? [...NAVIGATION, ['studio', 'Studio']] : NAVIGATION;
+  // The iPhone app leaves the BBC headlines out: Apple asks apps to have permission for other sites' content.
+  const showNews = !inApp(), tabs = showNews ? NAVIGATION : NAVIGATION.filter(([id]) => id !== 'news');
+  const navigation: [View, string][] = snapshot?.role === 'owner' ? [...tabs, ['studio', 'Studio']] : tabs;
   return (
     <div className={`app-shell ${view === 'career' ? 'play-mode' : ''} ${glasses ? 'glasses-mode' : ''}`}>
       {view === 'career' && <Scene mode={chooseScene()} keeper={lessonOpen && !lessonSolved} fireworks={lessonSolved} still={reduced} glasses={glasses} />}
@@ -388,7 +391,7 @@ export default function Game() {
                     onToggleSpeed={() => setSpeed(speed === 1 ? 2 : 1)} onRestart={askToRestart}
                   />
                 </div>
-                <CareerDetails state={state} onOpenPhrases={openPhrases} onOpenNews={() => openFromTop('news')} />
+                <CareerDetails state={state} onOpenPhrases={openPhrases} onOpenNews={showNews ? () => openFromTop('news') : undefined} />
               </div>
             )}
             {view === 'phrasebook' && <Phrasebook state={state} phrases={phrases} filter={filter} onFilter={setFilter} onOpen={setOpenPhrase} />}

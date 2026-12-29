@@ -53,6 +53,7 @@ export function SettingsDialog({ preferences, canRestart, onToggleSound, onToggl
         <button className="secondary-button" onClick={onHelp}>How to play</button>
         <button className="secondary-button" disabled={!canRestart} onClick={onRestart}>Restart</button>
       </div>
+      <a className="text-button" href="https://laro-coral.vercel.app/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
     </Modal>
   );
 }

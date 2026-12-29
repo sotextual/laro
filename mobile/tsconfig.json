@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "paths": { "@/*": ["../*"] }, "types": ["node", "@cloudflare/workers-types"], "plugins": [], "incremental": false },
+  "include": ["*.ts", "*.tsx", "../cloudflare-env.d.ts"],
+  "exclude": ["node_modules", "dist", "ios"]
+}
