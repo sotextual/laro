@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CATALOG } from '@/lib/catalog';
-import { FamilyFooter, FamilyHeader } from './family';
+import { FamilyHeader } from './family';
 import WaitlistForm from './waitlist-form';
 import TrackView from './track-view';
 import './family.css';
@@ -84,7 +84,6 @@ export default function Welcome() {
           <p className="f-small f-soft">© 2026 Laro. Made with lambing.</p>
         </section>
       </main>
-      <FamilyFooter />
     </div>
   );
 }
