@@ -1,3 +1,5 @@
+<img src=".github/banner.svg" width="100%" alt="Laro. A football career game that teaches Tagalog.">
+
 # Laro FC
 
 A full-stack Tagalog learning app built around a soccer career simulator. Made for Chris, a Korean American learner from NY/NJ, by his Filipina partner Shelomi.
