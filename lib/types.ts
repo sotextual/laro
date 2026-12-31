@@ -12,7 +12,7 @@ export type Career = {
   rating: number; club: string; division: number; pace: number; shooting: number; passing: number; dribbling: number; stamina: number; defending: number; trophies: Record<string, number>; strength:number; kit: string;
   builder?:{seed:number;choices:CareerChoice[];complete:boolean;rules?:number}; profile?:SimProfile;
   history: CareerEvent[]; reviews: Record<string, Review>; pending: Challenge | null; lastKind: EventKind | null;
-  trainingPoints?: TrainingPoints; boost?: number; combo?: number; checkpointAt?: number; wildcardAt?: number; preferredNationality?: string;
+  trainingPoints?: TrainingPoints; boost?: number; checkpointAt?: number; wildcardAt?: number; preferredNationality?: string;
 };
 export type Snapshot = { state: Career; version: number; phrases: Phrase[]; role: string; signedIn: boolean; invite?: string };
 

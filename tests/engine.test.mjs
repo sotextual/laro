@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalize,initialCareer,spinCareer,answerChallenge,makeChallenge,upgradePending,upgradeCareer,phraseWeight,nextSeason,restartCareer,phrasePool,isCareerComplete,getSpinQuestion,quizRewards,CAREER_RULES,careerRoundXp,BOOST_SPINS,BOOST_LUCK,quizTier,CHECKPOINT_MAX_STEP,QUIZ_XP,SHOT_COST,takeShot,luckOf,careerTrophies,lookAlikes} from '../lib/engine.ts';
+import {normalize,initialCareer,spinCareer,answerChallenge,makeChallenge,upgradePending,upgradeCareer,phraseWeight,nextSeason,restartCareer,phrasePool,isCareerComplete,getSpinQuestion,CAREER_RULES,careerRoundXp,BOOST_SPINS,BOOST_LUCK,quizTier,CHECKPOINT_MAX_STEP,QUIZ_XP,SHOT_COST,takeShot,luckOf,careerTrophies,lookAlikes} from '../lib/engine.ts';
 import * as careerV2 from '../lib/player-career-v2.js';
 import {PHRASE_GUIDE} from '../lib/phrase-guide.ts';
 import * as careerV1 from '../lib/player-career-v1.js';
@@ -15,7 +15,6 @@ function reach(done){let s=initialCareer(42),i=0;while(!done(s)){s=spinCareer(s,
 const atCheckpoint=()=>reach(s=>getSpinQuestion(s,CATALOG,now).id==='phrase');
 const atSectionCheckpoint=()=>reach(s=>getSpinQuestion(s,CATALOG,now).id==='phrase'&&s.builder.choices.at(-1)?.id==='skillm');
 const trainingRound=()=>reach(s=>!!s.pending?.training);
-const rewards=q=>quizRewards(CATALOG.find(p=>p.id===q.phraseId),q.mode);
 function answerFor(q){const p=CATALOG.find(p=>p.id===q.phraseId);return q.mode==='meaning'?p.meaning:q.mode==='recall'?p.phrase.replace(/[.!?]/g,'').split(/\s+/)[q.missingIndex]:p.phrase;}
 
 test('attachment questions begin with position, nationality, debut age, and height',()=>{
@@ -212,7 +211,7 @@ test('every built-in phrase has a word breakdown with one part per word',()=>{
 test('career rounds pay modest XP, so a big trophy haul never floods XP',()=>{
  assert.equal(careerRoundXp('stat5',7,'Very good (8)'),8);assert.equal(careerRoundXp('lt0',3,'3'),9);assert.equal(careerRoundXp('lt0',18,'18'),30);
  assert.equal(careerRoundXp('dc1',4,'4'),12);assert.equal(careerRoundXp('euw4_1',0,'UCL'),20);assert.equal(careerRoundXp('eud0',1,'Yes'),0);
- assert.ok(careerRoundXp('lt0',18,'18')<quizRewards({...p,difficulty:1},'meaning').win);
+ assert.ok(careerRoundXp('lt0',18,'18')<QUIZ_XP);
 });
 const review=streak=>({seen:streak+1,correct:streak+1,streak,due:0,last:0});
 test('exercises climb gently from recognizing to ordering, never writing from memory',()=>{
@@ -227,7 +226,7 @@ test('word ordering uses only the words of the phrase itself',()=>{
  const q=makeChallenge(p,review(4),'b',CATALOG,()=>.3);assert.equal(q.options.length,3);assert.deepEqual(q.options.map(o=>o.toLowerCase().replace(/[.!?]/g,'')).sort(),['ang','galing','mo']);
 });
 test('every exercise pays the same standard XP',()=>{
- const easy={...p,difficulty:1};assert.deepEqual(['meaning','translate','build','type'].map(m=>quizRewards(easy,m).win),[100,100,100,100]);
+ for(const mode of ['meaning','translate','build','type']){const s=initialCareer(42);s.pending={...makeChallenge(p,review(2),mode,CATALOG,()=>.5),mode};const after=answerChallenge(s,CATALOG,answerFor(s.pending),now).state;assert.equal(after.xp-s.xp,100,mode);}
 });
 test('a Tagalog quiz comes every third round, but not stacked on attribute training',()=>{
  const s=reach(s=>s.builder.choices.length===3&&getSpinQuestion(s,CATALOG,now).id==='phrase');assert.equal(getSpinQuestion(s,CATALOG,now).id,'phrase');
