@@ -14,7 +14,7 @@ import type { CareerEvent, Category, Phrase, SpinQuestion } from '@/lib/types';
 import { landingRotation } from '@/lib/wheel';
 import { PixelBall } from './art';
 import { CareerDetails } from './game/career-details';
-import { HelpDialog, PhraseDialog, RestartDialog, SettingsDialog } from './game/dialogs';
+import { HelpDialog, InviteDialog, PhraseDialog, RestartDialog, SettingsDialog } from './game/dialogs';
 import { Lesson } from './game/lesson';
 import { NewsDesk } from './game/news-desk';
 import { PhraseEditor } from './game/phrase-editor';
@@ -28,7 +28,7 @@ import { usePhraseAudio } from './game/use-phrase-audio';
 import { usePreferences } from './game/use-preferences';
 import { startTracking, track } from './track';
 
-type Dialog = 'settings' | 'help' | 'restart';
+type Dialog = 'settings' | 'help' | 'restart' | 'invite';
 const AUTO_CONTINUE_SECONDS = 6;
 const VIEW_TITLES: Record<Exclude<View, 'career'>, string> = { phrasebook: 'PHRASEBOOK', locker: 'LOCKER ROOM', news: 'THE WIRE', studio: 'THE STUDIO' };
 const NAVIGATION: [View, string][] = [['career', 'Play'], ['phrasebook', 'Phrases'], ['locker', 'Kits and career stats'], ['news', 'United news']];
@@ -46,6 +46,7 @@ export default function Game() {
   const [editing, setEditing] = useState<Phrase | 'new' | null>(null);
   const [filter, setFilter] = useState<Filter>('All');
   const [restartCountry, setRestartCountry] = useState('');
+  const [invite, setInvite] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
@@ -93,17 +94,21 @@ export default function Game() {
   useReturnToWheel(lessonOpen, view);
   useScrollLock(lessonOpen || !!dialog || !!openPhrase || !!editing);
 
-  // Open the saved career, then any invite in the address.
+  // Open the saved career. An invite in the address would replace it, so ask first.
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
         const first = await load();
         trackFirstPlay(first.state.spins > 0);
-        if (await acceptInvite()) {
-          await load();
+        const invited = new URLSearchParams(location.search).get('join');
+        if (!mounted || !invited) return;
+        if (invited === first.invite) {
           history.replaceState(null, '', '/');
-          setNotice('Career connected.');
+          setNotice('That’s your own invite. Send it to a friend.');
+        } else {
+          setInvite(invited);
+          setDialog('invite');
         }
       } catch (failure) {
         if (mounted) setError(errorMessage(failure));
@@ -274,6 +279,19 @@ export default function Game() {
     audio.stop();
   });
 
+  const joinInvite = () => exclusively(setBusy, async () => {
+    setError('');
+    await acceptInvite(invite);
+    await load();
+    closeInvite();
+    setNotice('Career connected.');
+  });
+  function closeInvite() {
+    history.replaceState(null, '', '/');
+    setError('');
+    setDialog(null);
+  }
+
   const equipKit = (kit: string) => exclusively(setBusy, async () => {
     await act('kit', { kit });
     setNotice('Kit equipped.');
@@ -415,6 +433,7 @@ export default function Game() {
       )}
       {openPhrase && <PhraseDialog phrase={openPhrase} onListen={() => listen(openPhrase)} onClose={() => { setOpenPhrase(null); audio.stop(); }} />}
       {dialog === 'restart' && <RestartDialog busy={busy} error={error} country={restartCountry} onCountry={setRestartCountry} onRestart={restart} onClose={() => setDialog(null)} />}
+      {dialog === 'invite' && <InviteDialog busy={busy} error={error} onJoin={joinInvite} onClose={closeInvite} />}
       {dialog === 'settings' && <SettingsDialog preferences={preferences} canRestart={canRestart} onToggleSound={toggleSound} onToggleMusic={toggleMusic} onToggleGlasses={toggleGlasses} onHelp={() => setDialog('help')} onRestart={askToRestart} onClose={() => setDialog(null)} />}
       {dialog === 'help' && <HelpDialog onClose={() => setDialog(null)} />}
       {editing && <PhraseEditor phrase={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSave={async () => { await load(); setEditing(null); setNotice('Phrase saved.'); }} />}

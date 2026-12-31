@@ -33,6 +33,18 @@ export function RestartDialog({ busy, error, country, onCountry, onRestart, onCl
   );
 }
 
+type InviteProps = { busy: boolean; error: string; onJoin: () => void; onClose: () => void };
+export function InviteDialog({ busy, error, onJoin, onClose }: InviteProps) {
+  return (
+    <Modal title="Join this career?" onClose={() => { if (!busy) onClose(); }}>
+      <p className="restart-copy">You’ll play this shared career instead of your own. There’s no way to switch back in the game yet.</p>
+      {error && <p role="alert">{error}</p>}
+      <button className="primary-button restart-go" disabled={busy} onClick={onJoin}>{busy ? 'JOINING…' : 'JOIN CAREER'}<ArrowRight size={18} /></button>
+      <button className="text-button" disabled={busy} onClick={onClose}>Keep my own career</button>
+    </Modal>
+  );
+}
+
 function Setting({ name, hint, children }: { name: string; hint: string; children: ReactNode }) {
   return <div className="setting-row"><div><b>{name}</b><p>{hint}</p></div>{children}</div>;
 }
