@@ -21,6 +21,10 @@ const wranglerTomlDeclaresD1 =
   existsSync("wrangler.toml") &&
   readFileSync("wrangler.toml", "utf8").includes("[[d1_databases]]");
 
+// Cloudflare sets this when it builds `main` for laro.jnd11.workers.dev. No managed host sits in front of
+// that copy, so it uses the real recordings and ignores the host's identity header, which could be forged.
+const cloudflareBuild = process.env.WORKERS_CI === "1";
+
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
@@ -33,11 +37,12 @@ const localBindingConfig = {
         },
       ]
     : [],
+  ...(cloudflareBuild ? { vars: { LARO_DISABLE_HOST_AUTH: "1" } } : {}),
   r2_buckets: r2
     ? [
         {
           binding: r2,
-          bucket_name: "site-creator-r2",
+          bucket_name: cloudflareBuild ? "laro-audio" : "site-creator-r2",
         },
       ]
     : [],

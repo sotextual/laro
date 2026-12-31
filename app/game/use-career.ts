@@ -56,12 +56,9 @@ export function useCareer() {
   return { snapshot, readLatest, setSnapshot, load, request, act };
 }
 
-/** Accepts a `?join=` invite, if the address has one. Returns whether it did. */
-export async function acceptInvite() {
-  const invite = new URLSearchParams(location.search).get('join');
-  if (!invite) return false;
+/** Moves this player into the career an invite belongs to. */
+export async function acceptInvite(invite: string) {
   const response = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ invite }) });
   const body = await response.json() as Reply<object>;
-  if (!response.ok) throw new Error(body.error);
-  return true;
+  if (!response.ok) throw new Error(body.error || 'Could not open that career.');
 }

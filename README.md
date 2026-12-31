@@ -51,7 +51,7 @@ Career mutations compare the expected version with the stored version. A D1 batc
 
 `lib/player-career.js` holds the career questions and their probability rules. Each request reconstructs its own simulation from a career seed and recorded choices. Replay validates stage IDs and available outcomes, and there is no mutable simulation state shared between careers. The TypeScript declaration exposes a typed boundary to the API and UI. Each event records the exact question, weights, and selected index for animation.
 
-An invite grants learner membership in the selected career, not creator permissions. Audio requests must belong to the requester's current club. Site-level sharing is a separate access boundary: the initial deployment is owner-private, so Chris needs site access before an in-app invite works.
+An invite grants learner membership in the selected career, not creator permissions. The game asks before it moves a player out of their own career. Audio requests must belong to the requester's current club. Site-level sharing is a separate access boundary: the initial deployment is owner-private, so Chris needs site access before an in-app invite works.
 
 ### Where to look
 
@@ -104,6 +104,8 @@ LARO_D1_ID=<database_id> LARO_R2_BUCKET=laro-audio LARO_APPLY_SCHEMA=1 node scri
 ```
 
 Later deploys: `pnpm build && LARO_D1_ID=<database_id> node scripts/deploy-cloudflare.mjs` (omit `LARO_APPLY_SCHEMA`). Wrangler prints the public `*.workers.dev` URL at the end. Add `LARO_DRY_RUN=1` to bundle and validate without changing your Cloudflare account.
+
+Cloudflare also builds every push to `main` for `laro.jnd11.workers.dev`. That build reads its database from `wrangler.toml` and the rest from `vite.config.ts`, and shares careers with the other two copies. `laro-fc` and `playlaro` are deployed by hand with the script above.
 
 The managed host's "sign in with ChatGPT" route is not available on a self-hosted copy; everything else works anonymously. The deploy script sets `LARO_DISABLE_HOST_AUTH=1` so the Worker ignores the host's identity header, which anyone could forge without that host in front of it.
 
