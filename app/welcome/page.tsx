@@ -26,30 +26,28 @@ export default function Welcome() {
   return (
     <div className="fam welcome">
       <TrackView page="landing" />
-      <FamilyHeader links={[{ label: 'Play the demo', href: '/play' }, { label: 'How it works', href: '#how', wide: true }, { label: 'Code', href: 'https://github.com/sotextual/laro' }]} />
+      <FamilyHeader links={[{ label: 'Phrases', href: '#learn' }, { label: 'How it works', href: '#how', wide: true }, { label: 'GitHub ↗', href: 'https://github.com/sotextual/laro' }]} />
       <main>
         <section className="w-sky" id="start">
-          <img src="/family/ball.webp" alt="A stitched leather football on grass in front of a volcano made of pleated blue satin" width={2400} height={840} />
-          <h1>Learn your partner’s language by playing a game.</h1>
+          <div className="w-kick">
+            <h1>Play football.<br /><em>Learn Tagalog.</em></h1>
+            <p>Build a football career one phrase at a time. Learn everyday Tagalog in the voice of someone you love.</p>
+            <div className="f-row">
+              <a className="f-btn" href="/play"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M1 1v14l12-7z" /></svg> Play the demo</a>
+              <a className="f-btn f-q" href="#join">Join the waitlist</a>
+            </div>
+          </div>
+          <figure>
+            <img src="/family/ball.webp" alt="A stitched leather football on grass in front of a blue satin volcano" width={2400} height={840} />
+            <figcaption><b lang="tl">Tara!</b> Let’s go!</figcaption>
+          </figure>
         </section>
 
-        {/* The page below the photo is the rest of the pitch. */}
         <section className="w-pitch" aria-labelledby="how">
-          <div className="w-lines">
-            <svg className="w-pass" viewBox="0 0 1080 900" preserveAspectRatio="none" aria-hidden="true"><path d="M130 270C150 380 230 440 330 450M750 450C860 450 900 480 915 545" /></svg>
-            <div className="w-kick">
-              <p>
-                Laro is a football career game where every big moment is a Tagalog lesson. The phrases can be recorded by the person you’re
-                learning for, so you learn the Tagalog they actually speak.
-              </p>
-              <div className="f-row"><a className="f-btn" href="/play">Play the demo</a><a className="f-btn f-q" href="#join">Join the waitlist</a></div>
-            </div>
-            <h2 id="how" className="w-sr">How it works</h2>
-            <ol className="w-team">
-              {STAGES.map((s) => <li key={s.title}><b>{s.title}</b>{s.body}</li>)}
-            </ol>
-            <img className="w-spot" src="/family/wheel.webp" alt="A wheel of eight padded satin wedges in a chrome ring with an amber pointer" width={900} height={900} loading="lazy" />
-          </div>
+          <h2 id="how">How it works</h2>
+          <ol className="w-team">
+            {STAGES.map((s) => <li key={s.title}><b>{s.title}</b>{s.body}</li>)}
+          </ol>
         </section>
 
         <section className="w-sheet f-pad" aria-labelledby="learn">
