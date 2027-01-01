@@ -6,7 +6,7 @@ export function Mark() {
 export function FamilyHeader({ links }: { links: { label: string; href: string; wide?: boolean }[] }) {
   return (
     <header className="f-head">
-      <a className="f-me" href="#start"><Mark />Laro FC</a>
+      <a className="f-me" href="#start"><Mark />Laro</a>
       <nav aria-label="Main">{links.map((l) => <a key={l.href} href={l.href} className={l.wide ? 'f-x' : undefined}>{l.label}</a>)}</nav>
     </header>
   );
