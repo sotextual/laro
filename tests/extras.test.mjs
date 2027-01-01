@@ -13,6 +13,14 @@ test('headlines keep BBC links only and decode entities', () => {
   assert.deepEqual(parseHeadlines(xml), [{title: 'Carrick & the board', summary: 'A big week', link: 'https://www.bbc.co.uk/sport/football/articles/a1', published: '2026-11-10T18:12:02.000Z'}]);
 });
 
+test('invalid character references do not discard the rest of the headline feed', () => {
+  const xml = `<rss><channel>
+    <item><title>Goal &#1114112; &#xD800;</title><link>https://www.bbc.com/sport/a</link></item>
+    <item><title>2&#8211;1 &#x26BD;</title><link>https://www.bbc.com/sport/b</link></item>
+  </channel></rss>`;
+  assert.deepEqual(parseHeadlines(xml).map(item => item.title), ['Goal � �', '2–1 ⚽']);
+});
+
 const h = (title, hoursAgo, summary = '') => ({title, summary, link: `https://www.bbc.co.uk/${encodeURIComponent(title)}`, published: new Date(Date.UTC(2026, 10, 10, 12) - hoursAgo * 36e5).toISOString()});
 const NOW = Date.UTC(2026, 10, 10, 12);
 

@@ -8,7 +8,12 @@ let cache: { at: number; items: Headline[] } | null = null;
 
 const decode = (s: string) => s
   .replace(/^<!\[CDATA\[|\]\]>$/g, '')
-  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+  .replace(/&#(\d+|x[\da-f]+);/gi, (_, digits: string) => {
+    const code = Number(/^x/i.test(digits) ? '0' + digits : digits);
+    // A malformed reference in one story must not break the entire feed.
+    if (code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return '\uFFFD';
+    return String.fromCodePoint(code);
+  })
   .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
   .trim();
 const tag = (xml: string, name: string) => { const m = new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`).exec(xml); return m ? decode(m[1]) : ''; };
