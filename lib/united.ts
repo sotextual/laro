@@ -18,6 +18,13 @@ const decode = (s: string) => s
   .trim();
 const tag = (xml: string, name: string) => { const m = new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`).exec(xml); return m ? decode(m[1]) : ''; };
 
+// Keep the existing UTF-16 limits without splitting a surrogate pair.
+function truncate(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const splitsPair = (text.codePointAt(limit - 1) ?? 0) > 0xffff;
+  return text.slice(0, splitsPair ? limit - 1 : limit);
+}
+
 /** Parses RSS items, keeping only BBC links so the page never links anywhere unexpected. */
 export function parseHeadlines(xml: string, limit = 24): Headline[] {
   const out: Headline[] = [];
@@ -26,7 +33,7 @@ export function parseHeadlines(xml: string, limit = 24): Headline[] {
     let url: URL;
     try { url = new URL(link); } catch { continue; }
     if (!title || url.protocol !== 'https:' || !/(^|\.)bbc\.(co\.uk|com)$/.test(url.hostname)) continue;
-    out.push({ title: title.slice(0, 200), summary: tag(item, 'description').replace(/<[^>]*>/g, '').slice(0, 320), link: url.href, published: Number.isNaN(date) ? null : new Date(date).toISOString() });
+    out.push({ title: truncate(title, 200), summary: truncate(tag(item, 'description').replace(/<[^>]*>/g, ''), 320), link: url.href, published: Number.isNaN(date) ? null : new Date(date).toISOString() });
     if (out.length >= limit) break;
   }
   return out;

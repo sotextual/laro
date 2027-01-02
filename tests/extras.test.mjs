@@ -21,6 +21,18 @@ test('invalid character references do not discard the rest of the headline feed'
   assert.deepEqual(parseHeadlines(xml).map(item => item.title), ['Goal � �', '2–1 ⚽']);
 });
 
+test('headline limits keep supplementary characters intact or omit them entirely', () => {
+  for (const [field, tag, limit] of [['title', 'title', 200], ['summary', 'description', 320]]) {
+    for (const room of [0, 1, 2]) {
+      const prefix = 'A'.repeat(limit - room);
+      const text = prefix + '&#x1F3C6;wins';
+      const xml = `<item><title>${tag === 'title' ? text : 'Cup'}</title>
+        <description>${text}</description><link>https://www.bbc.com/sport/a</link></item>`;
+      assert.equal(parseHeadlines(xml)[0][field], prefix + (room === 2 ? '🏆' : ''), `${field}, room=${room}`);
+    }
+  }
+});
+
 const h = (title, hoursAgo, summary = '') => ({title, summary, link: `https://www.bbc.co.uk/${encodeURIComponent(title)}`, published: new Date(Date.UTC(2026, 10, 10, 12) - hoursAgo * 36e5).toISOString()});
 const NOW = Date.UTC(2026, 10, 10, 12);
 
